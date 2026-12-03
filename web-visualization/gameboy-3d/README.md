@@ -48,3 +48,36 @@
 - 光照：hemi 环境光 + 主光（键光，2048 解像度阴影图）+ 冷色斜边光 + 暖色补光；地面是一块 `ShadowMaterial` 加一层径向渐变落底。场景用 `ACESFilmicToneMapping` + `SRGBColorSpace`，环境反射来自一张 1024×512 的等距画布纹理。
 - 其余零件以普通几何体拼装：D-pad（十字交叉臂 + 中心圆筒）、A/B 椭圆按钮（圆柱 + 缩放）、Select/Start 药丸（`RoundedBox` 低高度）、顶边电源拨片、槽位凹槽、扬声器网格贴图（512×176 画布）、机身两颗螺丝，贴纸（「GAME · BOY」，画布生成）横在机身中央。
 - 相机 27° fov；默认视角位于 (7.5, 3.4, 41)，目标 (0, -0.3, 0)。
+
+## 开发与部署模型
+
+本页面（`index.html` 的全部 HTML / CSS / WebGL 脚本）由本机部署的 **unsloth/Inkling-2-Mini-GGUF** 以 agentic 编码会话开发：模型经 Unsloth Studio 的 OpenAI 兼容接口（端口 8888）接入 ZCode，自主读写文件、执行命令完成整页代码，之后由另一会话完成提交部署。页面上新增的 "Local model" 面板按钮可展开一张同款风格的部署参数卡。
+
+当前部署参数（2026-12-04 实测）：
+
+| 项目 | 值 |
+|---|---|
+| 编排服务 | `unsloth studio --api-only -H 127.0.0.1 -p 8888`（unsloth-studio v0.1.926-beta） |
+| 推理后端 | Unsloth 构建的 llama.cpp `llama-server` |
+| 权重量化 | UD-IQ3_XXS（Unsloth Dynamic，3.0625 bpw），权重 10.86 GiB + mmproj-F16 0.60 GiB |
+| KV 缓存 | q8_0（K、V 均是），flash-attn 开 |
+| 上下文 | `-c 147712`（原生 1M，按显存 fit），`--no-context-shift`，单 slot |
+| 推测解码 | `--spec-type ngram-mod`，n-match 24 / n-min 48 / n-max 64 |
+| GPU | RTX 4070 Ti SUPER 16 GB，`-ngl -1` 全层卸载，实测显存占用 ≈14.7 GiB |
+| CPU / RAM | 2 线程，进程常驻内存 ≈1.5 GiB |
+| 推理档位 | `reasoning_effort: high`（chat template 参数） |
+
+`llama-server` 启动命令（省略了文件路径类参数）：
+
+```
+llama-server -m Inkling-2-Mini-UD-IQ3_XXS.gguf --port 2096 --parallel 1 \
+  --flash-attn on --no-context-shift -c 147712 --alias unsloth/Inkling-2-Mini-GGUF \
+  -ngl -1 --fit off --metrics --threads 2 --jinja \
+  --cache-type-k q8_0 --cache-type-v q8_0 \
+  --spec-type ngram-mod --spec-ngram-mod-n-match 24 \
+  --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64 \
+  --chat-template-kwargs '{"reasoning_effort": "high"}' \
+  --mmproj mmproj-F16.gguf --cache-ram 0 --ctx-checkpoints 0 --load-mode none
+```
+
+> 注意：量化档位与运行参数直接决定输出质量和可用上下文。UD-IQ3_XXS 是 ~3 bit 的激进量化，KV 取 q8_0 是为了把 144K 上下文塞进 16 GB 显存——换成更高精度量化或更大的上下文，生成质量、速度和资源占用都会明显不同，本页的产出对应的是这一组特定参数。

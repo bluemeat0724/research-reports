@@ -72,6 +72,20 @@
   .panel-btn{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#c9c3b7;padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.03);transition:background .16s ease,border-color .16s ease,color .16s ease;white-space:nowrap}
   .panel-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#f1ede4}
   .panel-btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:#fff;box-shadow:inset 0 0 0 1px var(--accent-soft)}
+  /* deploy card */
+  .deploy{position:fixed;z-index:7;left:clamp(22px,2.6vw,38px);bottom:88px;width:min(392px,calc(100vw - 44px));pointer-events:auto;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .28s ease,transform .28s ease,visibility .28s ease}
+  .deploy.open{opacity:1;visibility:visible;transform:translateY(0)}
+  .deploy-card{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:16px 17px 15px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05)}
+  .deploy-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.17em;color:#77746e;text-transform:uppercase;margin-bottom:10px}
+  .deploy-story{font-size:11.5px;line-height:1.55;color:#a39f96;margin:0 0 12px}
+  .deploy-story strong{color:#ddd8cd;font-weight:500}
+  .deploy-rows{border-top:1px solid rgba(255,255,255,.1);margin:0}
+  .deploy-row{display:flex;justify-content:space-between;gap:14px;padding:6.5px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+  .deploy-row dt{font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:#6f6d68;text-transform:uppercase;white-space:nowrap;padding-top:1px}
+  .deploy-row dd{margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.01em;color:#d8d3c9;text-align:right;line-height:1.5}
+  .deploy-cmd{margin:12px 0 0;font-family:var(--mono);font-size:9px;line-height:1.75;color:#8f9582;background:rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:9px 11px;white-space:pre-wrap;word-break:break-all}
+  .deploy-cmd b{color:#b7bba6;font-weight:500}
+  .deploy-note{margin:9px 0 0;font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:#61605b;text-transform:uppercase}
   /* hint */
   .hint{position:fixed;z-index:6;right:clamp(22px,2.6vw,38px);bottom:24px;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;color:#6e6b66;text-transform:uppercase;text-align:right;line-height:1.9;pointer-events:none}
   .hint b{color:#a8a49b;font-weight:500}
@@ -88,6 +102,8 @@
     .copy{position:relative;transform:none;left:auto;top:auto;width:auto;padding:96px 24px 10px}
     .stage{position:relative;inset:auto;width:100%;height:66vh;z-index:2}
     .panel{position:relative;left:auto;bottom:auto;width:auto;padding:12px 20px 18px}
+    .deploy{position:relative;left:auto;bottom:auto;width:auto;margin:0 20px 12px;display:none}
+    .deploy.open{display:block}
     .hint{position:relative;right:auto;bottom:auto;text-align:center;padding:0 20px 20px}
     .topbar{padding-top:16px}
   }
@@ -114,6 +130,7 @@
   </div>
   <div class="top-right">
     <span class="meta"><span class="dot"></span>1989 · Monochrome</span>
+    <span class="meta"><span class="dot"></span>Made by a local model</span>
   </div>
 </header>
 
@@ -139,8 +156,33 @@
     <button class="panel-btn" id="btn-rotate" aria-pressed="true">Auto-rotate</button>
     <button class="panel-btn" id="btn-reset">Reset view</button>
     <button class="panel-btn" id="btn-power" aria-pressed="true">Screen: On</button>
+    <button class="panel-btn" id="btn-model" aria-pressed="false" aria-controls="deploy">Local model</button>
   </div>
 </div>
+
+<section class="deploy" id="deploy" aria-hidden="true">
+  <div class="deploy-card">
+    <div class="deploy-label">Deployment · Local GPU</div>
+    <p class="deploy-story">This page was <strong>designed and coded by the model below</strong> — an agentic coding session running entirely on a desk-side GPU, no cloud involved.</p>
+    <dl class="deploy-rows">
+      <div class="deploy-row"><dt>Model</dt><dd>unsloth / Inkling-2-Mini-GGUF</dd></div>
+      <div class="deploy-row"><dt>Weights</dt><dd>UD-IQ3_XXS · 3.0625 bpw · 10.86 GiB</dd></div>
+      <div class="deploy-row"><dt>KV cache</dt><dd>q8_0 · K &amp; V · flash-attn on</dd></div>
+      <div class="deploy-row"><dt>Context</dt><dd>147,712 tok · 1M native, VRAM-fitted</dd></div>
+      <div class="deploy-row"><dt>Spec decode</dt><dd>n-gram mod · 24 / 48 / 64</dd></div>
+      <div class="deploy-row"><dt>GPU</dt><dd>RTX 4070 Ti SUPER 16 GB · all layers · ≈14.7 GiB</dd></div>
+      <div class="deploy-row"><dt>Host</dt><dd>llama.cpp · 2 threads · ≈1.5 GiB RAM</dd></div>
+      <div class="deploy-row"><dt>Reasoning</dt><dd>effort: high</dd></div>
+    </dl>
+    <div class="deploy-cmd"><b>unsloth studio</b> --api-only -H 127.0.0.1 -p 8888
+<b>└─ llama-server</b> -m Inkling-2-Mini-UD-IQ3_XXS.gguf -c 147712 -ngl -1 \
+     --flash-attn on --cache-type-k q8_0 --cache-type-v q8_0 \
+     --spec-type ngram-mod --spec-ngram-mod-n-match 24 \
+     --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64 \
+     --no-context-shift --parallel 1 --threads 2 --jinja</div>
+    <p class="deploy-note">Runtime flags as deployed · file paths elided</p>
+  </div>
+</section>
 
 <div class="hint">
   <b>Drag</b> · orbit&nbsp;&nbsp;<b>Scroll</b> · zoom<br>
@@ -699,6 +741,14 @@ btnReset.addEventListener('click', () => {
   controls.update();
 });
 btnPower.addEventListener('click', () => setPower(!scr.power));
+const btnModel = document.getElementById('btn-model');
+const deployCard = document.getElementById('deploy');
+btnModel.addEventListener('click', () => {
+  const open = !deployCard.classList.contains('open');
+  deployCard.classList.toggle('open', open);
+  deployCard.setAttribute('aria-hidden', String(!open));
+  btnModel.setAttribute('aria-pressed', String(open));
+});
 
 /* ---------- raycast interaction ---------- */
 const raycaster = new THREE.Raycaster();
