@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080a">
+<title>Game Boy — Retro Handheld 3D</title>
+<meta name="description" content="An interactive 3D concept study of the Game Boy handheld: orbit it, flip it, press the buttons and watch the screen run.">
+<style>
+  :root{
+    --bg:#07080a; --ink:#f2efe8; --muted:#8d8b87;
+    --line:rgba(255,255,255,.11);
+    --glass:rgba(17,18,21,.62);
+    --accent:#b7bba6; --accent-soft:rgba(183,187,166,.32); --glow:rgba(183,187,166,.14);
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  button{border:0;background:none;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:1px solid var(--accent);outline-offset:4px}
+  ::selection{background:var(--accent);color:#16130d}
+  /* atmosphere */
+  .backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .backdrop::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(ellipse 52% 58% at 70% 38%,var(--glow),transparent 62%),
+    radial-gradient(ellipse 36% 44% at 30% 22%,rgba(90,104,84,.10),transparent 66%),
+    radial-gradient(ellipse 70% 42% at 55% 108%,rgba(64,62,44,.14),transparent 62%),
+    linear-gradient(180deg,#0a0b0d 0%,#07080a 55%,#04050a 100%);
+    transition:background .9s ease}
+  .backdrop::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.05;mix-blend-mode:soft-light}
+  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse 82% 82% at 58% 46%,transparent 42%,rgba(0,0,0,.5) 100%)}
+  .grain{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.32'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+  /* top bar */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:22px clamp(22px,3.2vw,48px);pointer-events:none}
+  .brand{display:flex;align-items:center;gap:13px;pointer-events:auto}
+  .brand-mark{width:26px;height:26px;display:block;opacity:.96;color:var(--accent)}
+  .brand-copy{display:flex;align-items:baseline;gap:10px}
+  .brand-name{font-size:12px;font-weight:650;letter-spacing:.22em;text-transform:uppercase}
+  .brand-sub{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+  .top-right{display:flex;align-items:center;gap:20px;pointer-events:auto}
+  .meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:#7b7974;text-transform:uppercase}
+  .meta .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px;box-shadow:0 0 9px var(--accent)}
+  /* copy */
+  .copy{position:fixed;z-index:6;left:clamp(24px,4.6vw,74px);top:49%;width:min(34vw,440px);transform:translateY(-47%)}
+  .eyebrow{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:#948f86;margin-bottom:22px}
+  .eyebrow::before{content:"";width:30px;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+  h1{margin:0;font-size:clamp(58px,6.4vw,104px);font-weight:575;line-height:.88;letter-spacing:-.06em;color:#f1ede4}
+  h1 .line{display:block;background:linear-gradient(180deg,#fff 6%,#d6d2c6 56%,#98917f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1 .dot{color:var(--accent);-webkit-text-fill-color:var(--accent);text-shadow:0 0 30px var(--accent-soft)}
+  .lead{margin:24px 0 0;max-width:320px;font-size:14px;line-height:1.56;color:#a39f96;font-weight:400;letter-spacing:-.004em}
+  .lead strong{color:#ddd8cd;font-weight:500}
+  .specs{display:grid;grid-template-columns:repeat(2,1fr);gap:0;width:100%;max-width:382px;margin-top:30px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
+  .spec{padding:9px 12px 9px 0}
+  .spec + .spec{border-left:1px solid rgba(255,255,255,.08);padding-left:16px}
+  .spec dt{font-family:var(--mono);font-size:8.5px;letter-spacing:.15em;color:#6f6d68;text-transform:uppercase;margin-bottom:6px}
+  .spec dd{margin:0;font-size:11.5px;letter-spacing:.01em;color:#d8d3c9;white-space:nowrap}
+  /* stage */
+  .stage{position:fixed;inset:0 0 0 auto;width:66vw;z-index:4;cursor:grab}
+  .stage:active{cursor:grabbing}
+  .stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  /* control panel */
+  .panel{position:fixed;z-index:7;left:clamp(22px,2.6vw,38px);bottom:24px;pointer-events:auto}
+  .panel-card{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:13px 15px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 18px 50px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+  .panel-label{font-family:var(--mono);font-size:8.5px;letter-spacing:.17em;color:#77746e;text-transform:uppercase}
+  .swatches{display:flex;align-items:center;gap:9px}
+  .swatch{width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;border:1px solid rgba(255,255,255,.22);transition:transform .18s ease,box-shadow .18s ease;display:block;box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.4)}
+  .swatch:hover{transform:scale(1.16)}
+  .swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--accent),0 3px 10px rgba(0,0,0,.45);transform:scale(1.1)}
+  .divider{width:1px;height:26px;background:var(--line)}
+  .panel-btn{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#c9c3b7;padding:8px 13px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.03);transition:background .16s ease,border-color .16s ease,color .16s ease;white-space:nowrap}
+  .panel-btn:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2);color:#f1ede4}
+  .panel-btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:#fff;box-shadow:inset 0 0 0 1px var(--accent-soft)}
+  /* hint */
+  .hint{position:fixed;z-index:6;right:clamp(22px,2.6vw,38px);bottom:24px;font-family:var(--mono);font-size:9.5px;letter-spacing:.11em;color:#6e6b66;text-transform:uppercase;text-align:right;line-height:1.9;pointer-events:none}
+  .hint b{color:#a8a49b;font-weight:500}
+  /* loader */
+  .loader{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse 60% 55% at 50% 45%,#0d0e11,#07080a 78%);transition:opacity .7s ease,visibility .7s ease}
+  .loader.done{opacity:0;visibility:hidden}
+  .loader-mark{width:46px;height:46px;opacity:.92;animation:bob 1.5s ease-in-out infinite;color:var(--accent)}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .loader-title{font-size:11px;font-weight:650;letter-spacing:.3em;text-transform:uppercase}
+  .loader-status{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:#7b7974;text-transform:uppercase;min-height:14px}
+  @media (prefers-reduced-motion: reduce){.loader-mark{animation:none}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  @media (max-width:920px){
+    body{overflow:auto}
+    .copy{position:relative;transform:none;left:auto;top:auto;width:auto;padding:96px 24px 10px}
+    .stage{position:relative;inset:auto;width:100%;height:66vh;z-index:2}
+    .panel{position:relative;left:auto;bottom:auto;width:auto;padding:12px 20px 18px}
+    .hint{position:relative;right:auto;bottom:auto;text-align:center;padding:0 20px 20px}
+    .topbar{padding-top:16px}
+  }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="5" y="2" width="22" height="28" rx="3.2" stroke="currentColor" stroke-width="2"/>
+      <rect x="8" y="5" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="10" cy="19" r="2.4" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="23" cy="18.6" r="1.9" stroke="currentColor" stroke-width="1.7"/>
+      <circle cx="22" cy="22.8" r="1.9" stroke="currentColor" stroke-width="1.7"/>
+    </svg>
+    <div class="brand-copy">
+      <span class="brand-name">Game&nbsp;Boy</span>
+      <span class="brand-sub">Handheld Study</span>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="meta"><span class="dot"></span>1989 · Monochrome</span>
+  </div>
+</header>
+
+<main class="copy">
+  <div class="eyebrow">Interactive 3D · Product Study</div>
+  <h1><span class="line">Small</span><span class="line">machine.</span><span class="line"><span class="dot">Big</span> time.</span></h1>
+  <p class="lead">A rugged handheld for eight-bit days — a <strong>160×144 monochrome LCD</strong>, a <strong>Z80 brain</strong>, and four shades of green. Built as an interactive slice of the handheld era: orbit it, flip it, press the buttons.</p>
+  <dl class="specs">
+    <div class="spec"><dt>Display</dt><dd>160 × 144 · 4 shades</dd></div>
+    <div class="spec"><dt>CPU</dt><dd>Z80 @ 4.2 MHz</dd></div>
+    <div class="spec"><dt>Footprint</dt><dd>160 × 88 × 24 mm</dd></div>
+    <div class="spec"><dt>Memory</dt><dd>8 KB mask ROM</dd></div>
+  </dl>
+</main>
+
+<div class="stage" id="stage"></div>
+
+<div class="panel">
+  <div class="panel-card">
+    <span class="panel-label">Finish</span>
+    <div class="swatches" id="swatches" role="group" aria-label="Body finish"></div>
+    <span class="divider"></span>
+    <button class="panel-btn" id="btn-rotate" aria-pressed="true">Auto-rotate</button>
+    <button class="panel-btn" id="btn-reset">Reset view</button>
+    <button class="panel-btn" id="btn-power" aria-pressed="true">Screen: On</button>
+  </div>
+</div>
+
+<div class="hint">
+  <b>Drag</b> · orbit&nbsp;&nbsp;<b>Scroll</b> · zoom<br>
+  <b>Space / B</b> · hop&nbsp;&nbsp;<b>A</b> · burst&nbsp;&nbsp;<b>← →</b> · nudge
+</div>
+
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <svg class="loader-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <rect x="5" y="2" width="22" height="28" rx="3.2" stroke="currentColor" stroke-width="2"/>
+    <rect x="8" y="5" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="10" cy="19" r="2.4" stroke="currentColor" stroke-width="1.7"/>
+    <circle cx="23" cy="18.6" r="1.9" stroke="currentColor" stroke-width="1.7"/>
+    <circle cx="22" cy="22.8" r="1.9" stroke="currentColor" stroke-width="1.7"/>
+  </svg>
+  <div class="loader-title">Game Boy</div>
+  <div class="loader-status" id="loaderStatus">Loading the cartridge…</div>
+</div>
+
+<script>
+  setTimeout(function(){
+    if(!document.body.classList.contains('booted')){
+      var s=document.getElementById('loaderStatus');
+      if(s) s.textContent='Still loading — check your connection.';
+    }
+  }, 12000);
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const $ = (s) => document.querySelector(s);
+const stage = $('#stage');
+const loader = $('#loader');
+const loaderStatus = $('#loaderStatus');
+
+/* ---------- dimensions (cm) ---------- */
+const BODY = { w: 8.85, h: 16.0, d: 2.35, r: 0.62, z: 1.175 };
+const PALETTES = {
+  classic:  { name:'Classic',   body:0xb7bba6, bezel:0x22242a, plastic:0x2b2d34, accent:'#b7bba6', glow:'rgba(183,187,166,.15)' },
+  ember:    { name:'Ember',     body:0xb04a3a, bezel:0x23252b, plastic:0x26282e, accent:'#e2725b', glow:'rgba(226,114,91,.16)' },
+  teal:     { name:'Surf Teal', body:0x3f8f86, bezel:0x1f2426, plastic:0x24282c, accent:'#7fd1c7', glow:'rgba(127,209,199,.15)' },
+  midnight: { name:'Midnight',  body:0x2b3242, bezel:0x1d232f, plastic:0x22262e, accent:'#8fb8e8', glow:'rgba(143,184,232,.16)' },
+  gold:     { name:'Gold',      body:0xd4a83c, bezel:0x26241c, plastic:0x2c2a22, accent:'#f2d98f', glow:'rgba(242,217,143,.15)' },
+};
+const PALETTE_KEYS = Object.keys(PALETTES);
+const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- renderer / scene ---------- */
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (err) {
+  if (loaderStatus) loaderStatus.textContent = 'WebGL is unavailable in this browser.';
+  if (loader) loader.classList.remove('done');
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x000000, 0);
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(27, stage.clientWidth / Math.max(stage.clientHeight, 1), 1.0, 200);
+camera.position.set(7.5, 3.4, 41);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.enablePan = false;
+controls.minDistance = 20;
+controls.maxDistance = 70;
+controls.minPolarAngle = 0.42;
+controls.maxPolarAngle = 1.72;
+controls.rotateSpeed = 0.62;
+controls.zoomSpeed = 0.7;
+controls.autoRotate = !prefersReduced;
+controls.autoRotateSpeed = 0.55;
+controls.target.set(0, -0.3, 0);
+renderer.domElement.setAttribute('aria-label', 'Game Boy 3D model. Drag to orbit, scroll to zoom.');
+renderer.domElement.setAttribute('role', 'img');
+renderer.domElement.tabIndex = 0;
+
+/* ---------- lights ---------- */
+const hemi = new THREE.HemisphereLight(0xfff4e6, 0x16120c, 0.55);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xfff1dd, 2.05);
+key.position.set(10, 17, 14);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -16; key.shadow.camera.right = 16;
+key.shadow.camera.top = 18; key.shadow.camera.bottom = -16;
+key.shadow.camera.near = 5; key.shadow.camera.far = 60;
+key.shadow.bias = -0.00018;
+key.shadow.radius = 7;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x8fb8e8, 0.75);
+rim.position.set(-13, 5, -10);
+scene.add(rim);
+const fill = new THREE.DirectionalLight(0xffe2b8, 0.32);
+fill.position.set(-7, -4, 12);
+scene.add(fill);
+/* ---------- environment (equirect canvas → scene.environment) ---------- */
+function makeEnvironment() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const x = c.getContext('2d');
+  const sky = x.createLinearGradient(0, 0, 0, 512);
+  sky.addColorStop(0.00, '#181c24');
+  sky.addColorStop(0.38, '#0d1017');
+  sky.addColorStop(0.55, '#1b1712');
+  sky.addColorStop(0.74, '#08080a');
+  sky.addColorStop(1.00, '#020203');
+  x.fillStyle = sky; x.fillRect(0, 0, 1024, 512);
+  const glow = x.createRadialGradient(320, 205, 12, 320, 205, 300);
+  glow.addColorStop(0, 'rgba(255,238,214,.52)');
+  glow.addColorStop(1, 'rgba(255,238,214,0)');
+  x.fillStyle = glow; x.fillRect(0, 0, 1024, 512);
+  x.save();
+  x.filter = 'blur(20px)';
+  x.fillStyle = 'rgba(255,246,234,.92)';
+  x.beginPath(); x.roundRect(215, 48, 210, 250, 60); x.fill();
+  x.fillStyle = 'rgba(178,206,255,.42)';
+  x.beginPath(); x.roundRect(590, 130, 150, 170, 44); x.fill();
+  x.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
+}
+scene.environment = makeEnvironment();
+
+/* ---------- floor: shadow catcher + soft gradient blob ---------- */
+const floorShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(36, 36),
+  new THREE.ShadowMaterial({ opacity: 0.42, color: 0x000000 })
+);
+floorShadow.rotation.x = -Math.PI / 2;
+floorShadow.position.y = -8.75;
+floorShadow.receiveShadow = true;
+scene.add(floorShadow);
+
+const blobCanvas = document.createElement('canvas');
+blobCanvas.width = 256; blobCanvas.height = 256;
+(() => {
+  const x = blobCanvas.getContext('2d');
+  const g = x.createRadialGradient(128, 128, 8, 128, 128, 126);
+  g.addColorStop(0, 'rgba(0,0,0,.52)');
+  g.addColorStop(0.55, 'rgba(0,0,0,.2)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+})();
+const blobTex = new THREE.CanvasTexture(blobCanvas);
+const floorBlob = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 30),
+  new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })
+);
+floorBlob.rotation.x = -Math.PI / 2;
+floorBlob.position.y = -8.72;
+scene.add(floorBlob);
+
+/* ---------- canvas texture helpers ---------- */
+function roundedRect(x, X, Y, W, H, R) {
+  x.beginPath();
+  x.moveTo(X + R, Y);
+  x.arcTo(X + W, Y, X + W, Y + H, R);
+  x.arcTo(X + W, Y + H, X, Y + H, R);
+  x.arcTo(X, Y + H, X, Y, R);
+  x.arcTo(X, Y, X + W, Y, R);
+  x.closePath();
+}
+
+/* ---------- 4-shade green LCD palette ---------- */
+const SHADES = ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'];
+
+/* game state */
+const scr = {
+  power: true, flash: 0,
+  stars: [], particles: [],
+  spriteX: 42, spriteY: 108, spriteV: 0, grounded: true, hopping: false,
+  vx: 0,           // horizontal sprite velocity from keys
+  t: 0, score: 0, hi: 42,
+};
+for (let i = 0; i < 26; i++) {
+  scr.stars.push({ x: Math.random() * 160, y: Math.random() * 118, s: 0.4 + Math.random() * 0.85, sh: 2 + (Math.random() < 0.3 ? 1 : 0) });
+}
+
+const SCREEN_W = 160, SCREEN_H = 144;
+const GROUND_Y = 112;
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = SCREEN_W; screenCanvas.height = SCREEN_H;
+const sctx = screenCanvas.getContext('2d');
+sctx.imageSmoothingEnabled = false;
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.colorSpace = THREE.SRGBColorSpace;
+screenTex.magFilter = THREE.NearestFilter;
+screenTex.minFilter = THREE.NearestFilter;
+/* ---------- screen simulation ---------- */
+function updateScreen(dt) {
+  if (!scr.power) { scr.flash = Math.max(0, scr.flash - dt * 2.4); return; }
+  scr.t += dt;
+  scr.flash = Math.max(0, scr.flash - dt * 2.2);
+
+  for (const st of scr.stars) {
+    st.x -= st.s * 52 * dt;
+    if (st.x < -3) { st.x = 160 + Math.random() * 20; st.y = Math.random() * 118; st.s = 0.4 + Math.random() * 0.85; st.sh = Math.random() < 0.3 ? 3 : 2; }
+  }
+
+  if (!scr.grounded) {
+    scr.spriteV += 560 * dt;
+    scr.spriteY += scr.spriteV * dt;
+    if (scr.spriteY >= GROUND_Y) {
+      scr.spriteY = GROUND_Y;
+      scr.grounded = true;
+      scr.spriteV = 0;
+      if (scr.hopping) { scr.score += 1; scr.hopping = false; }
+    }
+  }
+  scr.spriteX += scr.vx * dt;
+  scr.spriteX = Math.max(14, Math.min(146, scr.spriteX));
+
+  for (let i = scr.particles.length - 1; i >= 0; i--) {
+    const p = scr.particles[i];
+    p.life -= dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 60 * dt;
+    if (p.life <= 0) scr.particles.splice(i, 1);
+  }
+}
+
+function drawStar(x, y, c) { sctx.fillStyle = SHADES[c]; sctx.fillRect(x, y, 2, 2); }
+
+function drawSprite() {
+  const x = scr.spriteX, feet = scr.spriteY;
+  const y = feet - 16;
+  // legs
+  sctx.fillStyle = SHADES[1];
+  sctx.fillRect(x - 5, feet - 5, 3, 5);
+  sctx.fillRect(x + 2, feet - 5, 3, 5);
+  // body
+  sctx.fillStyle = SHADES[3];
+  sctx.fillRect(x - 6, y + 6, 12, 7);
+  // chest shade
+  sctx.fillStyle = SHADES[2];
+  sctx.fillRect(x - 6, y + 11, 12, 2);
+  // head
+  sctx.fillStyle = SHADES[3];
+  sctx.fillRect(x - 5, y, 10, 7);
+  // eye
+  sctx.fillStyle = SHADES[0];
+  sctx.fillRect(x + 1, y + 2, 2, 2);
+  // antenna
+  sctx.fillStyle = SHADES[3];
+  sctx.fillRect(x, y - 3, 1, 3);
+  sctx.fillRect(x - 1, y - 4, 3, 1);
+}
+
+function drawScreen() {
+  const x = sctx;
+  x.fillStyle = SHADES[0]; x.fillRect(0, 0, SCREEN_W, SCREEN_H);
+  if (scr.power) {
+    for (const st of scr.stars) drawStar(st.x, st.y, st.sh);
+
+    // ground strip + bumps
+    x.fillStyle = SHADES[1]; x.fillRect(0, GROUND_Y, SCREEN_W, SCREEN_H - GROUND_Y);
+    x.fillStyle = SHADES[2]; x.fillRect(0, GROUND_Y, SCREEN_W, 2);
+    x.fillStyle = SHADES[0];
+    x.fillRect(18, GROUND_Y + 9, 12, 3);
+    x.fillRect(58, GROUND_Y + 14, 18, 3);
+    x.fillRect(112, GROUND_Y + 8, 14, 3);
+
+    // particles
+    for (const p of scr.particles) {
+      x.globalAlpha = Math.min(1, p.life * 1.6);
+      x.fillStyle = SHADES[p.sh];
+      x.fillRect(p.x, p.y, 2, 2);
+    }
+    x.globalAlpha = 1;
+
+    drawSprite();
+
+    // HUD
+    x.fillStyle = SHADES[3];
+    x.font = '700 9px monospace';
+    x.textBaseline = 'top';
+    x.fillText('HI ' + String(scr.hi).padStart(4, '0'), 7, 6);
+    x.fillStyle = SHADES[2];
+    x.font = '700 7px monospace';
+    x.fillText('SC ' + String(scr.score).padStart(4, '0'), 7, 18);
+  }
+
+  // scanlines
+  x.fillStyle = 'rgba(15,56,15,.26)';
+  for (let y = 0; y < SCREEN_H; y += 3) x.fillRect(0, y, SCREEN_W, 1);
+
+  // flash lift on power-on
+  if (scr.flash > 0) {
+    x.fillStyle = 'rgba(155,188,15,' + (scr.flash * 0.5).toFixed(3) + ')';
+    x.fillRect(0, 0, SCREEN_W, SCREEN_H);
+  }
+
+  // off-state gloss
+  if (!scr.power) {
+    x.fillStyle = 'rgba(10,24,10,.72)';
+    x.fillRect(0, 0, SCREEN_W, SCREEN_H);
+  }
+
+  screenTex.needsUpdate = true;
+}
+
+/* ---------- interactions on the LCD ---------- */
+function hop() {
+  if (!scr.power || !scr.grounded) return;
+  scr.grounded = false;
+  scr.hopping = true;
+  scr.spriteV = -168;
+}
+function burst() {
+  if (!scr.power) return;
+  for (let i = 0; i < 14; i++) {
+    const a = (Math.random() - 0.5) * Math.PI * 1.7 - Math.PI / 2;
+    const sp = 30 + Math.random() * 55;
+    scr.particles.push({
+      x: scr.spriteX, y: scr.spriteY - 12,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30,
+      life: 0.5 + Math.random() * 0.55,
+      sh: Math.random() < 0.55 ? 3 : 2,
+    });
+  }
+  scr.score += 5;
+  scr.hi = Math.max(scr.hi, scr.score);
+}
+/* ---------- textures: brand label + speaker grille ---------- */
+function makeLabelTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 96;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 512, 96);
+  x.fillStyle = '#e8e3d4';
+  roundedRect(x, 6, 8, 500, 80, 12); x.fill();
+  // sparkle marks
+  x.fillStyle = '#c8a24a';
+  x.beginPath(); x.moveTo(42, 28); x.lineTo(48, 44); x.lineTo(64, 50); x.lineTo(48, 56); x.lineTo(42, 72); x.lineTo(36, 56); x.lineTo(20, 50); x.lineTo(36, 44); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(470, 46); x.lineTo(474, 56); x.lineTo(484, 60); x.lineTo(474, 64); x.lineTo(470, 74); x.lineTo(466, 64); x.lineTo(456, 60); x.lineTo(466, 56); x.closePath(); x.fill();
+  x.fillStyle = '#181818';
+  x.font = '700 34px "SF Mono", ui-monospace, Menlo, monospace';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('GAME · BOY', 258, 50);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+function makeSpeakerTexture() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 176;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, 512, 176);
+  x.fillStyle = 'rgba(0,0,0,.72)';
+  const cols = 19, rows = 5;
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      const px = 20 + col * 25, py = 22 + r * 30;
+      x.beginPath();
+      x.ellipse(px, py, 9, 6, 0, 0, Math.PI * 2);
+      x.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/* ---------- body materials ---------- */
+const mats = {
+  body:  new THREE.MeshStandardMaterial({ color: PALETTES.classic.body, roughness: 0.52, metalness: 0.06 }),
+  bezel: new THREE.MeshStandardMaterial({ color: PALETTES.classic.bezel, roughness: 0.5, metalness: 0.08 }),
+  plastic: new THREE.MeshStandardMaterial({ color: PALETTES.classic.plastic, roughness: 0.44, metalness: 0.1 }),
+  dark:  new THREE.MeshStandardMaterial({ color: 0x1b1d22, roughness: 0.6, metalness: 0.08 }),
+  screenRing: new THREE.MeshStandardMaterial({ color: 0x0a0b0d, roughness: 0.35, metalness: 0.1 }),
+};
+mats.body.envMapIntensity = 0.75;
+mats.bezel.envMapIntensity = 0.55;
+mats.plastic.envMapIntensity = 0.6;
+mats.dark.envMapIntensity = 0.5;
+
+/* ---------- model group ---------- */
+const group = new THREE.Group();
+scene.add(group);
+
+const body = new THREE.Mesh(new RoundedBoxGeometry(BODY.w, BODY.h, BODY.d, 6, BODY.r), mats.body);
+body.castShadow = true; body.receiveShadow = true;
+group.add(body);
+
+/* cartridge slot groove (top edge) */
+const slot = new THREE.Mesh(new RoundedBoxGeometry(6.6, 0.24, 0.52, 2, 0.09), mats.dark);
+slot.position.set(-0.75, 7.86, -0.18);
+group.add(slot);
+
+/* power slide switch (top edge, right) */
+const powerSwitch = new THREE.Mesh(new RoundedBoxGeometry(1.45, 0.44, 0.56, 2, 0.17), mats.plastic);
+powerSwitch.position.set(4.72, 7.98, -0.2);
+powerSwitch.castShadow = true;
+powerSwitch.userData = { action: 'power', base: 7.98, pressT: null };
+group.add(powerSwitch);
+
+/* bezel panel */
+const bezel = new THREE.Mesh(new RoundedBoxGeometry(7.6, 6.3, 0.5, 4, 0.32), mats.bezel);
+bezel.position.set(0, 3.42, 1.12);
+bezel.castShadow = true;
+group.add(bezel);
+
+/* screen inset ring + screen */
+const ring = new THREE.Mesh(new THREE.PlaneGeometry(6.85, 5.35), mats.screenRing);
+ring.position.set(0, 3.98, 1.385);
+group.add(ring);
+
+const screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: true });
+const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(6.55, 4.98), screenMat);
+screenPlane.position.set(0, 3.98, 1.392);
+group.add(screenPlane);
+
+/* brand label sticker */
+const labelMat = new THREE.MeshBasicMaterial({ map: makeLabelTexture(), transparent: true });
+const label = new THREE.Mesh(new THREE.PlaneGeometry(5.15, 0.97), labelMat);
+label.position.set(0, 1.32, 1.375);
+group.add(label);
+/* D-pad */
+const dpad = new THREE.Group();
+const armV = new THREE.Mesh(new RoundedBoxGeometry(1.35, 3.15, 0.4, 3, 0.16), mats.plastic);
+const armH = new THREE.Mesh(new RoundedBoxGeometry(3.15, 1.35, 0.4, 3, 0.16), mats.plastic);
+const pivotGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.36, 20);
+pivotGeo.rotateX(Math.PI / 2);
+const pivot = new THREE.Mesh(pivotGeo, mats.dark);
+armV.position.z = 0.21; armH.position.z = 0.21; pivot.position.z = 0.28;
+armV.castShadow = armH.castShadow = pivot.castShadow = true;
+dpad.add(armV, armH, pivot);
+dpad.position.set(-2.45, -1.95, BODY.z);
+dpad.userData = { action: 'dpad', base: BODY.z, pressT: null };
+group.add(dpad);
+
+/* A / B oval buttons (diagonal, tilted) */
+function makeOvalButton(x, y, action) {
+  const geo = new THREE.CylinderGeometry(0.82, 0.86, 0.34, 26);
+  geo.rotateX(Math.PI / 2);
+  const m = new THREE.Mesh(geo, mats.plastic);
+  m.scale.set(1.35, 1, 1);
+  m.rotation.z = -0.42;
+  m.position.set(x, y, BODY.z + 0.17);
+  m.castShadow = true;
+  m.userData = { action, base: BODY.z + 0.17, pressT: null };
+  return m;
+}
+const btnA = makeOvalButton(2.72, -2.62, 'burst');
+const btnB = makeOvalButton(1.78, -1.62, 'hop');
+group.add(btnA, btnB);
+
+/* Select / Start pills */
+function makePill(x, y) {
+  const p = new THREE.Mesh(new RoundedBoxGeometry(1.5, 0.42, 0.3, 3, 0.19), mats.dark);
+  p.position.set(x, y, BODY.z + 0.15);
+  p.rotation.z = 0.1;
+  p.castShadow = true;
+  return p;
+}
+const pillSel = makePill(-1.15, -4.35);
+const pillStart = makePill(1.15, -4.35);
+group.add(pillSel, pillStart);
+
+/* speaker grille */
+const speaker = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.6, 1.42),
+  new THREE.MeshBasicMaterial({ map: makeSpeakerTexture(), transparent: true, depthWrite: false })
+);
+speaker.position.set(0, -6.35, BODY.z + 0.02);
+group.add(speaker);
+
+/* small shoulder notches — top-left and bottom-right screws */
+const screwGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.14, 18);
+screwGeo.rotateX(Math.PI / 2);
+const screwMat = new THREE.MeshStandardMaterial({ color: 0x8f8c80, roughness: 0.35, metalness: 0.85 });
+screwMat.envMapIntensity = 0.9;
+const screw1 = new THREE.Mesh(screwGeo, screwMat); screw1.position.set(-3.7, -7.35, BODY.z + 0.02);
+const screw2 = new THREE.Mesh(screwGeo, screwMat); screw2.position.set(3.7, -7.35, BODY.z + 0.02);
+group.add(screw1, screw2);
+
+const interactives = [powerSwitch, btnA, btnB, dpad];
+
+/* ---------- palette switching ---------- */
+const DEFAULTS = { camera: new THREE.Vector3(7.5, 3.4, 41), target: new THREE.Vector3(0, -0.3, 0) };
+
+function applyPalette(keyName) {
+  const p = PALETTES[keyName];
+  if (!p) return;
+  mats.body.color.set(p.body);
+  mats.bezel.color.set(p.bezel);
+  mats.plastic.color.set(p.plastic);
+  document.documentElement.style.setProperty('--accent', p.accent);
+  document.documentElement.style.setProperty('--accent-soft', p.glow.replace(/[\d.]+\)/g, '.28)'));
+  document.documentElement.style.setProperty('--glow', p.glow);
+  document.querySelectorAll('.swatch').forEach((el) => {
+    el.setAttribute('aria-pressed', String(el.dataset.key === keyName));
+  });
+}
+
+function setPower(on) {
+  scr.power = on;
+  if (on) scr.flash = 1;
+  document.getElementById('btn-power').textContent = on ? 'Screen: On' : 'Screen: Off';
+  document.getElementById('btn-power').setAttribute('aria-pressed', String(on));
+}
+
+function triggerAction(action) {
+  if (action === 'hop') hop();
+  else if (action === 'burst') burst();
+  else if (action === 'dpad') hop();
+  else if (action === 'power') setPower(!scr.power);
+}
+/* ---------- swatch buttons ---------- */
+const swatchWrap = document.getElementById('swatches');
+PALETTE_KEYS.forEach((keyName) => {
+  const b = document.createElement('button');
+  b.className = 'swatch';
+  b.dataset.key = keyName;
+  b.title = PALETTES[keyName].name;
+  b.setAttribute('aria-label', 'Finish: ' + PALETTES[keyName].name);
+  b.setAttribute('aria-pressed', String(keyName === 'classic'));
+  const hex = '#' + PALETTES[keyName].body.toString(16).padStart(6, '0');
+  b.style.background = 'radial-gradient(circle at 32% 30%, ' + hex + ' 0%, rgba(0,0,0,.42) 130%), ' + hex;
+  b.addEventListener('click', () => applyPalette(keyName));
+  swatchWrap.appendChild(b);
+});
+
+/* ---------- control buttons ---------- */
+const btnRotate = document.getElementById('btn-rotate');
+const btnReset = document.getElementById('btn-reset');
+const btnPower = document.getElementById('btn-power');
+btnRotate.addEventListener('click', () => {
+  controls.autoRotate = !controls.autoRotate;
+  btnRotate.setAttribute('aria-pressed', String(controls.autoRotate));
+});
+btnReset.addEventListener('click', () => {
+  camera.position.copy(DEFAULTS.camera);
+  controls.target.copy(DEFAULTS.target);
+  controls.update();
+});
+btnPower.addEventListener('click', () => setPower(!scr.power));
+
+/* ---------- raycast interaction ---------- */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let hoveredMesh = null;
+let controlsReady = false;
+
+function actionOf(obj) {
+  let o = obj;
+  while (o) { if (o.userData && o.userData.action) return o; o = o.parent; }
+  return null;
+}
+function pick(e) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(interactives, true);
+  return hits.length ? actionOf(hits[0].object) : null;
+}
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  const hit = pick(e);
+  hoveredMesh = hit;
+  stage.style.cursor = hit ? 'pointer' : 'grab';
+});
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  const hit = pick(e);
+  if (hit) {
+    hit.userData.pressT = 0;
+    triggerAction(hit.userData.action);
+    if (e.pointerId !== undefined) {
+      e.preventDefault();
+    }
+  }
+});
+
+/* ---------- keyboard ---------- */
+window.addEventListener('keydown', (e) => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const k = e.key;
+  if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    scr.vx = k === 'ArrowLeft' ? -46 : 46;
+    e.preventDefault();
+  } else if (k === ' ' || k === 'b' || k === 'B') {
+    triggerAction('hop');
+    e.preventDefault();
+  } else if (k === 'a' || k === 'A') {
+    triggerAction('burst');
+    e.preventDefault();
+  } else if (k === 'p' || k === 'P') {
+    setPower(!scr.power);
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') scr.vx = 0;
+});
+
+/* ---------- resize ---------- */
+function onResize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  camera.aspect = w / Math.max(h, 1);
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+
+/* ---------- animation loop ---------- */
+const clock = new THREE.Clock();
+let lastScreenUpdate = 0;
+let booted = false;
+
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), 0.08);
+
+  // press springs
+  for (const m of interactives) {
+    if (m === powerSwitch) continue; // power switch animates vertically below
+    if (m.userData.pressT === null || m.userData.pressT === undefined) continue;
+    m.userData.pressT += dt * 1000;
+    const t = m.userData.pressT;
+    const depth = (t < 110 ? 1 : t < 300 ? 1 - (t - 110) / 190 : 0) * 0.16;
+    m.position.z = (m.userData.base || m.position.z) - depth;
+    if (t >= 300) {
+      m.userData.pressT = null;
+      m.position.z = m.userData.base;
+    }
+  }
+  // power switch slides vertically
+  if (powerSwitch.userData.pressT !== null && powerSwitch.userData.pressT !== undefined) {
+    powerSwitch.userData.pressT += dt * 1000;
+    const t = powerSwitch.userData.pressT;
+    const depth = (t < 110 ? 1 : t < 300 ? 1 - (t - 110) / 190 : 0) * 0.13;
+    powerSwitch.position.y = powerSwitch.userData.base - depth;
+    if (t >= 300) { powerSwitch.userData.pressT = null; powerSwitch.position.y = powerSwitch.userData.base; }
+  }
+
+  // gentle float
+  const t = clock.elapsedTime;
+  if (!prefersReduced) group.position.y = Math.sin(t * 0.55) * 0.32;
+
+  // screen sim at ~12 fps
+  if (t - lastScreenUpdate > 0.083) {
+    const sDt = Math.min(t - lastScreenUpdate, 0.125);
+    lastScreenUpdate = t;
+    updateScreen(sDt);
+    drawScreen();
+  }
+
+  if (controlsReady) controls.update();
+  renderer.render(scene, camera);
+
+  if (!booted) {
+    booted = true;
+    document.body.classList.add('booted');
+    if (loaderStatus) loaderStatus.textContent = 'Ready';
+    if (loader) setTimeout(() => loader.classList.add('done'), 250);
+  }
+}
+
+// wait for layout to settle, then start
+setTimeout(() => {
+  controlsReady = true;
+  onResize();
+  tick();
+}, 60);
+</script>
+</body>
+</html>

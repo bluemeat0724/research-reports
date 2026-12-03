@@ -12,3 +12,4 @@
 | Three.js 公开作品浏览器 · Agent Visual Atlas | [threejs_agent_gallery.html](threejs_agent_gallery.html) | Three.js 公开效果图浏览器，单文件。 |
 | NGC 7741 Meridian — Meridian Observatory | [ngc-7741-meridian/index.html](ngc-7741-meridian/index.html) | 棒旋星系的 Canvas 粒子天空。用户指定创建模型 `qwen4-max`。文件清单、操作和依赖见 [ngc-7741-meridian/README.md](ngc-7741-meridian/README.md)。 |
 | NGC 7741 Meridian — Observatory Instrument | [galaxy-observatory/index.html](galaxy-observatory/index.html) | 另一份棒旋星系仪器页面。用户指定创建模型 `hy4-flash`。同目录有未被页面引用的 `final.png`。说明见 [galaxy-observatory/README.md](galaxy-observatory/README.md)。 |
+| Game Boy — Retro Handheld 3D | [gameboy-3d/index.html](gameboy-3d/index.html) | 复古掌机 Game Boy 的 WebGL 交互页面：可旋转的实体机身，屏上跑着一小段四色绿屏动画，D-pad / A / B / 电源拨片可按压，5 种机身色板。说明见 [gameboy-3d/README.md](gameboy-3d/README.md)。 |
