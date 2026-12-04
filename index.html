@@ -140,7 +140,8 @@ footer .wrap>div{border-top:1px solid var(--border);padding:24px 0 40px;text-ali
  {"title":"iPhone Duo — Two screens. One object.","en":"Dual-screen foldable · Grade-5 titanium · Interactive 3D","url":"web-visualization/iphone-duo/index.html","category":"viz","type":"interactive","tags":["iPhone","折叠屏","3D","交互实验"],"date":"2026-10-29","summary":"双屏折叠 iPhone 概念的交互式 3D 演示：5 级钛合金 passport 机身，闭合是 iPhone，展开是 7.6 英寸横向画布。"},
  {"title":"Phone Motion Lab — A visual language for 3D transforms","en":"3D Transforms · Motion Language","url":"web-visualization/phone_motion_lab.html","category":"viz","type":"interactive","tags":["3D 动效","视觉语言","交互实验"],"date":"2026-10-15","summary":"3D 变换动效的视觉语言实验室：交互演示运动组合与顺序如何改变最终结果。"},
  {"title":"Three.js 公开作品浏览器 · Agent Visual Atlas","en":"Three.js · Agent Visual Atlas","url":"web-visualization/threejs_agent_gallery.html","category":"viz","type":"interactive","tags":["Three.js","作品集","3D"],"date":"2026-10-15","summary":"Three.js agent skill 公开效果图浏览器：项目截图、参考图对照、模型辅助路线说明与原始 3D 演示入口。"},
- {"title":"Game Boy — Retro Handheld 3D","en":"Retro Handheld · Interactive 3D","url":"web-visualization/gameboy-3d/index.html","category":"viz","type":"interactive","tags":["Game Boy","3D","交互实验"],"date":"2026-12-03","summary":"复古掌机 Game Boy 的交互式 3D 展示：可旋转的实体机身，屏上跑着四色绿屏的星空机器人小游戏，D-pad / A / B / 电源拨片可按压，5 种机身色板。"},
+ {"title":"Game Boy — Retro Handheld 3D","en":"Retro Handheld · Interactive 3D","url":"local-model-test/gameboy-3d/index.html","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","交互实验"],"date":"2026-12-03","summary":"复古掌机 Game Boy 的交互式 3D 展示：可旋转的实体机身，屏上跑着四色绿屏的星空机器人小游戏，D-pad / A / B / 电源拨片可按压，5 种机身色板。整页由本地部署的 unsloth/Inkling-2-Mini 模型开发，页内附部署参数卡。"},
+ {"title":"Game Boy 3D · Qwen 本地生成","en":"Local Qwen · Offline three.js","url":"local-model-test/qwen-gameboy-3d/index.html","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Qwen"],"date":"2026-12-04","summary":"同一复古掌机 3D 任务的另一份本地模型产出：深色 HUD 界面，支持机身色板、自动旋转与视角重置；three.min.js 随目录打包，无需 CDN，离线可用。整页由本地部署的 unsloth/Qwen3.8-27B 模型开发，页内「本地模型」按钮附部署参数卡。"},
  {"title":"NGC 7741 · 同任务模型对比","en":"Same task · two model results","category":"viz","type":"interactive","tags":["同任务对比","粒子天空","交互实验"],"date":"2026-11-16","summary":"同一棒旋星系粒子天空任务，由 qwen4-max 与 hy4-flash 各生成一页结果：Meridian Observatory 的 SB(s)b 棒旋视角与 Observatory Instrument 的 SAB(rs)cd 偏盘视角，42,000 粒子内快外慢差速自转，两页都可拖拽旋转、缩放，并用空格暂停。","links":[{"label":"qwen4-max","url":"web-visualization/ngc-7741-meridian/index.html"},{"label":"hy4-flash","url":"web-visualization/galaxy-observatory/index.html"}]},
  {"title":"雨夜の街角 — HOSHINO MART","en":"Cel-shaded Diorama · Rainy Night Corner","url":"web-visualization/rainy-night-mart/index.html","category":"viz","type":"interactive","tags":["雨夜","便利店","立体模型","交互实验"],"date":"2026-11-02","summary":"手搭的赛璐璐着色立体街景：雨夜的日本便利店街角，拖拽环绕、滚轮缩放，霓虹招牌、雨幕与湿路面反射构成夜色。"}
 ]
@@ -157,6 +158,7 @@ var CATS=[
  {key:"ontology",name:"知识与 Ontology",en:"Knowledge & Ontology"},
  {key:"trading",name:"交易与市场",en:"Trading & Markets"},
  {key:"viz",name:"可视化实验",en:"Visualization Lab"},
+ {key:"local-model-test",name:"本地模型测试",en:"Local Model Tests"},
  {key:"tts",name:"语音模型",en:"Speech Models"}
 ];
 var TYPES={

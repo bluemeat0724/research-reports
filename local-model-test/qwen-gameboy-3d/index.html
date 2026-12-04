@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Boy · 3D 展示</title>
+<style>
+  :root {
+    --ink: #e8e6e1;
+    --ink-dim: rgba(232, 230, 225, 0.55);
+    --panel: rgba(20, 21, 24, 0.72);
+    --line: rgba(255, 255, 255, 0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: radial-gradient(120% 90% at 50% 36%, #2c2e33 0%, #1b1c1f 55%, #141517 100%);
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; touch-action: none; }
+
+  /* 顶部标题 */
+  .hud-top {
+    position: fixed; top: 26px; left: 30px; pointer-events: none; user-select: none;
+  }
+  .hud-top h1 {
+    font-size: 30px; font-weight: 800; letter-spacing: 0.14em;
+    text-transform: uppercase; line-height: 1;
+  }
+  .hud-top h1 span { color: #9db56f; }
+  .hud-top p {
+    margin-top: 8px; font-size: 12.5px; letter-spacing: 0.22em;
+    color: var(--ink-dim); text-transform: uppercase;
+  }
+
+  /* 底部控制条 */
+  .hud-bottom {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 18px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 999px; padding: 10px 16px; backdrop-filter: blur(8px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+  .swatches { display: flex; gap: 10px; }
+  .swatch {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25); cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    outline: none;
+  }
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.18); }
+  .divider { width: 1px; height: 26px; background: var(--line); }
+  .toggles { display: flex; gap: 8px; }
+  .toggle {
+    font-size: 12.5px; letter-spacing: 0.06em; color: var(--ink-dim);
+    background: transparent; border: 1px solid var(--line); border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; transition: all 0.15s ease;
+  }
+  .toggle:hover { color: var(--ink); border-color: rgba(255,255,255,0.3); }
+  .toggle.active { color: #dfe8c9; background: rgba(157, 181, 111, 0.16); border-color: rgba(157, 181, 111, 0.55); }
+
+  .hint {
+    position: fixed; right: 30px; bottom: 30px; pointer-events: none; user-select: none;
+    font-size: 12px; letter-spacing: 0.12em; color: var(--ink-dim); text-align: right;
+  }
+  .badge {
+    position: fixed; left: 30px; bottom: 30px; pointer-events: none; user-select: none;
+    font-size: 11px; letter-spacing: 0.18em; color: rgba(232,230,225,0.35); text-transform: uppercase;
+  }
+
+  /* 本地模型部署参数卡 */
+  .deploy {
+    position: fixed; left: 30px; bottom: 76px; z-index: 6;
+    width: min(400px, calc(100vw - 60px));
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 15px 17px 14px; backdrop-filter: blur(10px);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
+  }
+  .deploy.open { opacity: 1; visibility: visible; transform: none; }
+  .deploy-label {
+    font-family: ui-monospace, Consolas, monospace; font-size: 9px;
+    letter-spacing: 0.18em; color: var(--ink-dim); text-transform: uppercase;
+  }
+  .deploy-story { margin: 9px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-dim); }
+  .deploy-story strong { color: var(--ink); font-weight: 600; }
+  .deploy dl { margin: 12px 0 0; border-top: 1px solid var(--line); }
+  .deploy .row {
+    display: flex; justify-content: space-between; gap: 14px;
+    padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .deploy dt {
+    font-family: ui-monospace, Consolas, monospace; font-size: 9px;
+    letter-spacing: 0.14em; color: var(--ink-dim); text-transform: uppercase;
+    white-space: nowrap; padding-top: 2px;
+  }
+  .deploy dd {
+    margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: 10.5px;
+    color: var(--ink); text-align: right; line-height: 1.5;
+  }
+  .deploy dd.acc { color: #9db56f; }
+  .deploy-cmd {
+    margin: 12px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 9px;
+    line-height: 1.75; color: rgba(157, 181, 111, 0.85);
+    background: rgba(0, 0, 0, 0.34); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 11px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  .deploy-note {
+    margin: 9px 0 0; font-family: ui-monospace, Consolas, monospace; font-size: 8px;
+    letter-spacing: 0.1em; color: var(--ink-dim); text-transform: uppercase;
+  }
+  @media (max-width: 640px) {
+    .deploy { left: 16px; right: 16px; width: auto; bottom: 84px; }
+  }
+  #fatal {
+    position: fixed; inset: 0; display: none; place-items: center;
+    background: #17181a; color: var(--ink); font-size: 14px; text-align: center; padding: 40px;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header class="hud-top">
+  <h1>GAME <span>BOY</span></h1>
+  <p>任天堂掌机 · 1989 · 3D 展示</p>
+</header>
+
+<div class="hud-bottom">
+  <div class="swatches" id="swatches"></div>
+  <div class="divider"></div>
+  <div class="toggles">
+    <button class="toggle active" id="btnRotate">自动旋转</button>
+    <button class="toggle active" id="btnScreen">屏幕</button>
+    <button class="toggle" id="btnReset">复位视角</button>
+    <button class="toggle" id="btnModel" aria-pressed="false" aria-controls="deploy">本地模型</button>
+  </div>
+</div>
+
+<div class="hint">拖拽旋转 · 滚轮缩放 · 双击复位</div>
+<div class="badge">DMG-01 · Three.js</div>
+
+<section class="deploy" id="deploy" aria-hidden="true">
+  <div class="deploy-label">Deployment · Local GPU</div>
+  <p class="deploy-story">本页面由<strong>下列本地模型设计与编码</strong> —— 一次完全跑在桌边 GPU 上的 agentic 编码会话，全程无云端参与。</p>
+  <dl>
+    <div class="row"><dt>模型</dt><dd>unsloth / Qwen3.8-27B-GGUF</dd></div>
+    <div class="row"><dt>权重</dt><dd>UD-IQ3_XXS · 3.20 bpw · 10.18 GiB</dd></div>
+    <div class="row"><dt>KV 缓存</dt><dd>q4_0 · K &amp; V · 草稿 f16 · flash-attn</dd></div>
+    <div class="row"><dt>上下文</dt><dd>131,072 tok · 256K 原生 · 按显存适配</dd></div>
+    <div class="row"><dt>推测解码</dt><dd>MTP 草稿 · 接受率 79.3% · 均长 2.42 tok</dd></div>
+    <div class="row"><dt>GPU</dt><dd>RTX 4070 Ti SUPER 16 GB · 66/66 层 · ≈14.1 GiB</dd></div>
+    <div class="row"><dt>主机</dt><dd>llama.cpp · 2 线程 · ≈2 GB RAM · mmproj 在 CPU</dd></div>
+    <div class="row"><dt>推理</dt><dd>thinking: on</dd></div>
+    <div class="row"><dt>运行时长</dt><dd class="acc">54m48s · agentic 会话</dd></div>
+  </dl>
+  <div class="deploy-cmd">unsloth studio --api-only -H 127.0.0.1 -p 8888
+└─ llama-server -m Qwen3.8-27B-UD-IQ3_XXS.gguf -c 131072 -ngl -1 \
+     --flash-attn on --cache-type-k q4_0 --cache-type-v q4_0 \
+     --spec-type draft-mtp --no-mmproj-offload --cache-ram 0 \
+     --parallel 1 --threads 2 --jinja</div>
+  <p class="deploy-note">按当时部署记录 · 路径已省略</p>
+</section>
+
+<div id="fatal"><div>无法加载 three.min.js —— 请确认该文件与 index.html 位于同一目录。</div></div>
+
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (typeof THREE === 'undefined') {
+    document.getElementById('fatal').style.display = 'grid';
+    return;
+  }
+
+  /* ============================================================
+   * 常量：1 单位 = 1 cm（真机约 84 × 148 × 30 mm）
+   * ============================================================ */
+  const W = 8.4, H = 14.8, D = 3.0;          // 机身 宽/高/深
+  const FZ = D / 2;                          // 前面板 z 坐标
+
+  /* ---------- 渲染器 / 场景 / 相机 ---------- */
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 200);
+
+  /* ---------- 灯光 ---------- */
+  scene.add(new THREE.HemisphereLight(0xfdf6e8, 0x3a3d38, 0.95));
+
+  const key = new THREE.DirectionalLight(0xfff4e0, 1.15);
+  key.position.set(7, 15, 9);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -16; key.shadow.camera.right = 16;
+  key.shadow.camera.top = 18;   key.shadow.camera.bottom = -12;
+  key.shadow.camera.near = 1;   key.shadow.camera.far = 50;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0xdfe8ff, 0.4);
+  fill.position.set(-7, 3, 8);
+  scene.add(fill);
+
+  const rim = new THREE.DirectionalLight(0xffffff, 0.5);
+  rim.position.set(-2, 6, -9);
+  scene.add(rim);
+
+  /* ---------- 地面阴影 ---------- */
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(34, 48),
+    new THREE.ShadowMaterial({ opacity: 0.32 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -7.55;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  /* ---------- 主题配色（机身 / 按键点缀） ---------- */
+  const THEMES = [
+    { name: '经典灰', body: '#b0aba0', accent: '#837d72' },
+    { name: '樱花粉', body: '#e2a1b0', accent: '#c07e90' },
+    { name: '海洋蓝', body: '#85a3c8', accent: '#5d7ba1' },
+    { name: '烈焰红', body: '#b0524d', accent: '#7e3835' },
+    { name: '午夜黑', body: '#3f3f44', accent: '#26262a' },
+  ];
+
+  /* ---------- 材质 ---------- */
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  // r128 遗留管线在 linear 空间做光照：把 sRGB 十六色转成线性，避免颜色被冲淡
+  function srgbColor(css) { return new THREE.Color(css).convertSRGBToLinear(); }
+  const bodyMat   = new THREE.MeshStandardMaterial({ color: srgbColor(THEMES[0].body), roughness: 0.52, metalness: 0.02 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: srgbColor(THEMES[0].accent), roughness: 0.5, metalness: 0.02 });
+  const bezelMat  = new THREE.MeshStandardMaterial({ color: srgbColor(0x2b302c), roughness: 0.62 });
+  const abMat     = new THREE.MeshStandardMaterial({ color: srgbColor(0x8c1f1f), roughness: 0.42 });
+  const slotMat   = new THREE.MeshStandardMaterial({ color: srgbColor(0x14161a), roughness: 0.9 });
+  const cartMat   = new THREE.MeshStandardMaterial({ color: srgbColor(0x474750), roughness: 0.55 });
+
+  /* ---------- 工具：圆角矩形 Shape / 拉伸体 ---------- */
+  function roundedRectShape(w, h, r) {
+    const s = new THREE.Shape();
+    const x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y);
+    s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r);
+    s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h);
+    s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r);
+    s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+  // 沿 +z 拉伸、居中的圆角盒
+  function roundedBoxGeo(w, h, d, r) {
+    const g = new THREE.ExtrudeGeometry(roundedRectShape(w, h, r), { depth: d, bevelEnabled: false });
+    g.translate(0, 0, -d / 2);
+    return g;
+  }
+  function mesh(geo, mat) {
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  }
+
+  /* ---------- 工具：文字贴图 ---------- */
+  function textTexture(w, h, draw) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.anisotropy = maxAniso;
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  function textPlane(tex, w, h) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+    );
+    return m;
+  }
+  const INK = '#3a3934';
+
+  /* ============================================================
+   * 组装 Game Boy
+   * ============================================================ */
+  const gb = new THREE.Group();
+  scene.add(gb);
+
+  /* --- 机身（圆角矩形拉伸体） --- */
+  gb.add(mesh(roundedBoxGeo(W, H, D, 1.55), bodyMat));
+
+  /* --- 顶部卡带槽 + 卡带 --- */
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.12, D - 0.55), slotMat);
+  slot.position.set(0, H / 2, 0);
+  gb.add(slot);
+
+  const cart = mesh(new THREE.BoxGeometry(5.1, 3.4, 2.4), cartMat);
+  cart.position.set(0, H / 2 + 1.35, 0);
+  gb.add(cart);
+
+  const cartLabelTex = textTexture(512, 308, (ctx) => {
+    ctx.fillStyle = '#d6d1c4'; ctx.fillRect(0, 0, 512, 308);
+    ctx.strokeStyle = '#2a2a2e'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 502, 298);
+    ctx.fillStyle = '#2a2a2e'; ctx.fillRect(16, 16, 480, 46);
+    ctx.fillStyle = '#d6d1c4';
+    ctx.font = 'bold 26px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('NINTENDO · GAME BOY™', 256, 40);
+    ctx.fillStyle = '#3a3934';
+    ctx.font = '900 68px Arial, sans-serif';
+    ctx.fillText('GAME BOY', 256, 150);
+    ctx.font = 'bold 24px Arial, sans-serif';
+    ctx.fillStyle = '#6d675c';
+    ctx.fillText('DOT MATRIX EDITION', 256, 205);
+    ctx.fillStyle = '#8a857a';
+    ctx.fillRect(96, 236, 320, 10);
+    ctx.fillRect(126, 258, 260, 10);
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 20px Arial, sans-serif';
+    ctx.fillStyle = '#8a857a';
+    ctx.fillText('©1989', 480, 292);
+  });
+  const cartLabel = textPlane(cartLabelTex, 4.5, 2.7);
+  cartLabel.position.set(0, H / 2 + 1.5, 1.205);
+  gb.add(cartLabel);
+
+  /* --- 屏幕边框（深色圆角面板） --- */
+  const bezel = mesh(roundedBoxGeo(7.4, 5.0, 0.35, 0.9), bezelMat);
+  bezel.position.set(0, 1.0, FZ + 0.025);
+  gb.add(bezel);
+
+  /* --- LCD 屏幕（动态像素画布） --- */
+  const LCD_W = 160, LCD_H = 144;                 // DMG 原生分辨率
+  const lcdCanvas = document.createElement('canvas');
+  lcdCanvas.width = LCD_W; lcdCanvas.height = LCD_H;
+  const lcd = lcdCanvas.getContext('2d');
+  const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+  lcdTex.minFilter = THREE.NearestFilter;
+  lcdTex.magFilter = THREE.NearestFilter;
+  lcdTex.generateMipmaps = false;
+  lcdTex.encoding = THREE.sRGBEncoding;
+
+  const screenMat = new THREE.MeshStandardMaterial({
+    color: 0x000000, emissive: 0xffffff, emissiveMap: lcdTex, roughness: 0.35, metalness: 0,
+  });
+  screenMat.toneMapped = false; // LCD 保持 DMG 调色板原色，不受色调映射冲淡
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.45, 3.1), screenMat); // 宽高比对齐 160:144
+  screen.position.set(0, 1.0, FZ + 0.24); // 略高于边框前面（FZ+0.2），留出安全间隙
+  gb.add(screen);
+
+  /* --- POWER 指示灯 --- */
+  const ledMat = new THREE.MeshStandardMaterial({
+    color: 0x551111, emissive: 0xff2a1a, emissiveIntensity: 1.0, roughness: 0.4,
+  });
+  const led = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.12, 24), ledMat);
+  led.rotation.x = Math.PI / 2;
+  led.position.set(-3.0, 6.2, FZ + 0.05);
+  gb.add(led);
+
+  /* --- 印刷文字 --- */
+  const logoTex = textTexture(1024, 560, (ctx) => {
+    ctx.textAlign = 'center'; ctx.fillStyle = INK;
+    ctx.font = 'italic bold 150px Georgia, "Times New Roman", serif';
+    ctx.fillText('Nintendo', 512, 210);
+    ctx.font = '900 165px Arial, sans-serif';
+    ctx.fillText('GAME BOY', 480, 430);
+    ctx.font = 'bold 60px Arial, sans-serif';
+    ctx.fillText('™', 830, 350);
+  });
+  const logo = textPlane(logoTex, 3.4, 1.85);
+  logo.position.set(0, 5.05, FZ + 0.008);
+  gb.add(logo);
+
+  const subTex = textTexture(1024, 96, (ctx) => {
+    ctx.textAlign = 'center'; ctx.fillStyle = '#4a4944';
+    ctx.font = 'bold 40px Arial, sans-serif';
+    ctx.fillText('D O T   M A T R I X   W I T H   S T E R E O   S O U N D', 512, 62);
+  });
+  const sub = textPlane(subTex, 3.0, 0.28);
+  sub.position.set(0, 3.78, FZ + 0.008);
+  gb.add(sub);
+
+  function smallLabel(text, x, y, w) {
+    const t = textTexture(256, 96, (ctx) => {
+      ctx.textAlign = 'center'; ctx.fillStyle = INK;
+      ctx.font = 'bold 58px Arial, sans-serif';
+      ctx.fillText(text, 128, 66);
+    });
+    const p = textPlane(t, w, w * 96 / 256);
+    p.position.set(x, y, FZ + 0.008);
+    gb.add(p);
+  }
+  smallLabel('POWER', -2.15, 6.2, 1.35);
+
+  /* --- 方向键（十字 + 圆盘底座） --- */
+  const dpad = new THREE.Group();
+  dpad.position.set(-2.2, -3.7, FZ);
+  const base = mesh(new THREE.CylinderGeometry(1.62, 1.62, 0.25, 48), accentMat);
+  base.rotation.x = Math.PI / 2; base.position.z = 0.125;
+  dpad.add(base);
+
+  const armV = mesh(new THREE.BoxGeometry(1.15, 3.0, 0.28), accentMat);
+  armV.position.z = 0.16;
+  const armH = mesh(new THREE.BoxGeometry(3.0, 1.15, 0.28), accentMat);
+  armH.position.z = 0.16;
+  dpad.add(armV, armH);
+
+  const cap = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.34, 32), accentMat);
+  cap.rotation.x = Math.PI / 2; cap.position.z = 0.17;
+  dpad.add(cap);
+
+  const dimple = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.36, 24), slotMat);
+  dimple.rotation.x = Math.PI / 2; dimple.position.z = 0.17;
+  dpad.add(dimple);
+  gb.add(dpad);
+
+  /* --- A / B 按钮（深红色圆钮） --- */
+  [-1, 1].forEach((side) => {
+    const b = mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.26, 40), abMat);
+    b.rotation.x = Math.PI / 2;
+    b.position.set(side < 0 ? 1.35 : 3.15, -4.2, FZ + 0.13);
+    gb.add(b);
+  });
+  smallLabel('B', 1.35, -5.45, 0.5);
+  smallLabel('A', 3.15, -5.45, 0.5);
+
+  /* --- START / SELECT（胶囊按键） --- */
+  const pillGeo = roundedBoxGeo(1.5, 0.62, 0.26, 0.31);
+  [[-1.0, 'SELECT'], [1.0, 'START']].forEach(([x]) => {
+    const p = mesh(pillGeo, accentMat);
+    p.position.set(x, -6.55, FZ + 0.11);
+    gb.add(p);
+  });
+  smallLabel('SELECT', -1.0, -7.2, 1.3);
+  smallLabel('START', 1.0, -7.2, 1.3);
+
+  /* --- 扬声器格栅（6 条 45° 斜槽） --- */
+  const slotGeo = new THREE.PlaneGeometry(0.26, 1.05);
+  [[1.7, -5.95], [2.5, -5.95], [3.3, -5.95], [2.1, -6.6], [2.9, -6.6], [3.7, -6.6]]
+    .forEach(([x, y]) => {
+      const s = new THREE.Mesh(slotGeo, slotMat);
+      s.position.set(x, y, FZ + 0.006);
+      s.rotation.z = -Math.PI / 4;
+      gb.add(s);
+    });
+
+  /* ============================================================
+   * LCD 动画：经典绿色调的四格骨牌雨
+   * ============================================================ */
+  const PAL = ['#0f380f', '#306230', '#8bac0f', '#9bbc0f']; // DMG 四色
+  const SHAPES = [
+    [[0, 1], [1, 1], [2, 1], [3, 1]],                       // I
+    [[0, 0], [1, 0], [0, 1], [1, 1]],                       // O
+    [[1, 0], [0, 1], [1, 1], [2, 1]],                       // T
+    [[1, 0], [2, 0], [0, 1], [1, 1]],                       // S
+    [[0, 0], [1, 0], [1, 1], [2, 1]],                       // Z
+    [[0, 0], [0, 1], [1, 1], [2, 1]],                       // J
+    [[2, 0], [0, 1], [1, 1], [2, 1]],                       // L
+  ];
+  const BLOCK = 7;
+  let pieces = [];
+  function spawnPiece(top) {
+    const cells = SHAPES[(Math.random() * SHAPES.length) | 0];
+    return {
+      cells,
+      x: 45 + ((Math.random() * 6) | 0) * BLOCK,          // 10 列游玩区，居中
+      y: top ? -8 : -BLOCK * (2 + (Math.random() * 3) | 0),
+      v: 9 + Math.random() * 22,                          // px/s（慢速、惬意）
+      c: PAL[(Math.random() * 3) | 0],
+    };
+  }
+  for (let i = 0; i < 6; i++) {
+    const p = spawnPiece(false);
+    p.y = -24 + i * 32; // 首屏就把骨牌分布到整块屏幕，避免开场空屏
+    pieces.push(p);
+  }
+
+  let screenOn = true;
+  function drawLCD(dt, t) {
+    if (!screenOn) {
+      lcd.fillStyle = '#5f6e57';                          // 熄屏：暗橄榄灰
+      lcd.fillRect(0, 0, LCD_W, LCD_H);
+      lcdTex.needsUpdate = true;
+      return;
+    }
+    lcd.fillStyle = PAL[3];
+    lcd.fillRect(0, 0, LCD_W, LCD_H);
+    for (const p of pieces) {
+      p.y += p.v * dt;
+      if (p.y > LCD_H + 4) Object.assign(p, spawnPiece(true), { y: -12 });
+      lcd.fillStyle = p.c;
+      for (const [cx, cy] of p.cells) {
+        const px = p.x + cx * BLOCK, py = p.y + cy * BLOCK;
+        if (py < LCD_H && py + BLOCK > 0) {
+          const top = Math.max(0, py), bot = Math.min(LCD_H, py + BLOCK);
+          lcd.fillRect(px, top, BLOCK, bot - top);
+        }
+      }
+    }
+    // 玻璃边缘暗角
+    lcd.strokeStyle = 'rgba(15,56,15,0.35)';
+    lcd.lineWidth = 2;
+    lcd.strokeRect(1, 1, LCD_W - 2, LCD_H - 2);
+    void t;
+    lcdTex.needsUpdate = true;
+  }
+
+  /* ============================================================
+   * 自定义轨道控制（拖拽旋转 / 滚轮缩放 / 双击复位）
+   * ============================================================ */
+  const target = new THREE.Vector3(0, 0.9, 0);
+  const HOME = { theta: 0.0, phi: 1.28, radius: 37 };
+  let theta = HOME.theta, phi = HOME.phi, radius = HOME.radius;
+  let tTheta = theta, tPhi = phi, tRadius = radius;
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0;
+
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', (e) => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    tTheta -= (e.clientX - lastX) * 0.0052;
+    tPhi = Math.max(0.3, Math.min(Math.PI - 0.35, tPhi - (e.clientY - lastY) * 0.0052));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  el.addEventListener('pointerup', () => { dragging = false; });
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    tRadius = Math.max(14, Math.min(46, tRadius * (1 + e.deltaY * 0.001)));
+  }, { passive: false });
+  el.addEventListener('dblclick', () => { tTheta = HOME.theta; tPhi = HOME.phi; tRadius = HOME.radius; });
+
+  /* ============================================================
+   * UI：配色 / 开关
+   * ============================================================ */
+  const swWrap = document.getElementById('swatches');
+  THEMES.forEach((th, i) => {
+    const b = document.createElement('button');
+    b.className = 'swatch' + (i === 0 ? ' active' : '');
+    b.title = th.name;
+    b.style.background = th.body;
+    b.addEventListener('click', () => {
+      bodyMat.color.setStyle(th.body).convertSRGBToLinear();
+      accentMat.color.setStyle(th.accent).convertSRGBToLinear();
+      swWrap.querySelectorAll('.swatch').forEach((s) => s.classList.remove('active'));
+      b.classList.add('active');
+    });
+    swWrap.appendChild(b);
+  });
+
+  const btnRotate = document.getElementById('btnRotate');
+  const btnScreen = document.getElementById('btnScreen');
+  btnRotate.addEventListener('click', () => {
+    autoRotate = !autoRotate;
+    btnRotate.classList.toggle('active', autoRotate);
+  });
+  btnScreen.addEventListener('click', () => {
+    screenOn = !screenOn;
+      ledMat.emissiveIntensity = screenOn ? 1.0 : 0;
+    btnScreen.classList.toggle('active', screenOn);
+  });
+  document.getElementById('btnReset').addEventListener('click', () => {
+    tTheta = HOME.theta; tPhi = HOME.phi; tRadius = HOME.radius;
+  });
+
+  /* 本地模型部署卡开关 */
+  const btnModel = document.getElementById('btnModel');
+  const deployCard = document.getElementById('deploy');
+  btnModel.addEventListener('click', () => {
+    const open = !deployCard.classList.contains('open');
+    deployCard.classList.toggle('open', open);
+    deployCard.setAttribute('aria-hidden', String(!open));
+    btnModel.classList.toggle('active', open);
+    btnModel.setAttribute('aria-pressed', String(open));
+  });
+
+  /* ============================================================
+   * 主循环
+   * ============================================================ */
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    if (autoRotate && !dragging) tTheta += 0.22 * dt;
+    // 阻尼逼近目标视角
+    const k = 1 - Math.exp(-8 * dt);
+    theta += (tTheta - theta) * k;
+    phi += (tPhi - phi) * k;
+    radius += (tRadius - radius) * k;
+
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta)
+    );
+    camera.lookAt(target);
+
+    // 轻微悬浮呼吸感
+    gb.position.y = Math.sin(t * 0.9) * 0.12;
+    gb.rotation.z = Math.sin(t * 0.6) * 0.012;
+
+    drawLCD(dt, t);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>

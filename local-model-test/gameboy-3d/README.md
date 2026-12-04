@@ -13,14 +13,14 @@
 
 页面用 `<script type="importmap">` 从 jsdelivr（`three@0.170.0`）导入 three.js，因此**需要网络**，并且**需要通过 http(s) 访问**——直接双击 `file://` 下的 `index.html` 会被浏览器拦下模块加载。推荐做法：
 
-- 用任意静态文件服务器在仓库根目录启动，例如 `npx serve .` 或 `node` 自己的小服务器，然后打开 `http://127.0.0.1:<端口>/web-visualization/gameboy-3d/index.html`。
-- 或者访问 https://reports.bluemeat.work/web-visualization/gameboy-3d/index.html
+- 用任意静态文件服务器在仓库根目录启动，例如 `npx serve .` 或 `node` 自己的小服务器，然后打开 `http://127.0.0.1:<端口>/local-model-test/gameboy-3d/index.html`。
+- 或者访问 https://reports.bluemeat.work/local-model-test/gameboy-3d/index.html
 - 需要一个支持 WebGL2 / ES modules 的现代浏览器。脚本被关闭或缺少网络时，Loader 在约 12 秒后显示：Still loading — check your connection.
 
 线上路径按仓库相对路径对应：
 
-- https://reports.bluemeat.work/web-visualization/gameboy-3d/
-- https://reports.bluemeat.work/web-visualization/gameboy-3d/index.html
+- https://reports.bluemeat.work/local-model-test/gameboy-3d/
+- https://reports.bluemeat.work/local-model-test/gameboy-3d/index.html
 
 首页目录另行维护，不在本页更新。
 
@@ -66,6 +66,7 @@
 | GPU | RTX 4070 Ti SUPER 16 GB，`-ngl -1` 全层卸载，实测显存占用 ≈14.7 GiB |
 | CPU / RAM | 2 线程，进程常驻内存 ≈1.5 GiB |
 | 推理档位 | `reasoning_effort: high`（chat template 参数） |
+| 任务运行时长 | 49 分钟（agentic 编码会话） |
 
 `llama-server` 启动命令（省略了文件路径类参数）：
 

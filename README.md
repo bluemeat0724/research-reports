@@ -14,8 +14,9 @@
 | Rainy night mart | [HTML](web-visualization/rainy-night-mart/index.html) | Hand-built, cel-shaded diorama of a Japanese convenience store on a rainy night. |
 | NGC 7741 Meridian | [HTML](web-visualization/ngc-7741-meridian/index.html) | Self-contained Canvas particle view of a barred spiral. Drag to orbit, scroll to zoom, Space to pause. Creation model stated by the user: qwen4-max. Notes: [web-visualization/ngc-7741-meridian/README.md](web-visualization/ngc-7741-meridian/README.md). |
 | Galaxy Observatory | [HTML](web-visualization/galaxy-observatory/index.html) | Second self-contained Canvas instrument for the same object name, with its own on-page wording and HUD constants. Creation model stated by the user: hy4-flash. Notes: [web-visualization/galaxy-observatory/README.md](web-visualization/galaxy-observatory/README.md). |
-| Game Boy | [HTML](web-visualization/gameboy-3d/index.html) | Interactive 3D concept study of a Game Boy handheld: orbitable solid body (5 finishes), a 160×144 four-shade green LCD running a small game, pressable D-pad / A / B / power switch. Depends on three.js from CDN. Notes: [web-visualization/gameboy-3d/README.md](web-visualization/gameboy-3d/README.md). |
+| Game Boy | [HTML](local-model-test/gameboy-3d/index.html) | Interactive 3D concept study of a Game Boy handheld: orbitable solid body (5 finishes), a 160×144 four-shade green LCD running a small game, pressable D-pad / A / B / power switch. Depends on three.js from CDN. Built by a locally deployed model (unsloth/Inkling-2-Mini). Notes: [local-model-test/gameboy-3d/README.md](local-model-test/gameboy-3d/README.md). |
+| Qwen Game Boy | [HTML](local-model-test/qwen-gameboy-3d/index.html) | Another locally generated Game Boy 3D page (Qwen): dark HUD with body palettes, auto-rotate and view reset; bundles three.min.js locally, works offline. |
 
 The HTML versions are interactive reports; open them locally in a browser.
 
-Visualization pages are listed in [web-visualization/README.md](web-visualization/README.md).
+Visualization pages are listed in [web-visualization/README.md](web-visualization/README.md); locally generated model outputs are grouped in [local-model-test/README.md](local-model-test/README.md).
