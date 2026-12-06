@@ -93,15 +93,17 @@ section{margin-bottom:46px}
 .lm-model-name a{color:var(--text-primary);text-decoration:none;transition:color .18s ease}
 .lm-model-name a:hover{color:var(--accent)}
 .lm-model-meta{font-family:var(--mono);font-size:12px;color:var(--text-secondary);margin-top:3px;font-variant-numeric:tabular-nums}
-.lm-runtime-box{text-align:right;flex:none}
-.lm-runtime{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.35}
-.lm-mode{font-size:11.5px;color:var(--text-secondary);margin-top:2px}
+.lm-runtime-box{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.lm-runtime{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F4ECE6;border:1px solid #E3D3C6;font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap}
+.lm-clock{width:13px;height:13px;flex:none}
+.lm-mode{font-size:11.5px;color:var(--text-secondary)}
 .lm-desc{font-size:13.5px;color:var(--text-secondary);margin:4px 0 16px;line-height:1.6}
 
 .lm-specs{margin:0 0 14px;border-top:1px solid var(--border)}
 .lm-spec-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px solid #EFECE5;font-size:12.5px}
 .lm-spec-row dt{color:var(--text-secondary);white-space:nowrap;font-size:12px;flex:none}
 .lm-spec-row dd{margin:0;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text-primary);font-variant-numeric:tabular-nums;word-break:break-word}
+.lm-spec-row.is-accent dd{color:var(--accent);font-weight:600}
 
 .lm-more{min-width:0;margin:0 0 16px}
 .lm-more summary{list-style:none;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;background:var(--subtle-bg);border:1px solid var(--border);font-size:12px;color:var(--text-secondary);transition:border-color .15s ease,color .15s ease}
@@ -206,8 +208,8 @@ footer .wrap>div{border-top:1px solid var(--border);padding:24px 0 40px;text-ali
  {"title":"iPhone Duo — Two screens. One object.","en":"Dual-screen foldable · Grade-5 titanium · Interactive 3D","url":"web-visualization/iphone-duo/index.html","category":"viz","type":"interactive","tags":["iPhone","折叠屏","3D","交互实验"],"date":"2026-10-29","summary":"双屏折叠 iPhone 概念的交互式 3D 演示：5 级钛合金 passport 机身，闭合是 iPhone，展开是 7.6 英寸横向画布。"},
  {"title":"Phone Motion Lab — A visual language for 3D transforms","en":"3D Transforms · Motion Language","url":"web-visualization/phone_motion_lab.html","category":"viz","type":"interactive","tags":["3D 动效","视觉语言","交互实验"],"date":"2026-10-15","summary":"3D 变换动效的视觉语言实验室：交互演示运动组合与顺序如何改变最终结果。"},
  {"title":"Three.js 公开作品浏览器 · Agent Visual Atlas","en":"Three.js · Agent Visual Atlas","url":"web-visualization/threejs_agent_gallery.html","category":"viz","type":"interactive","tags":["Three.js","作品集","3D"],"date":"2026-10-15","summary":"Three.js agent skill 公开效果图浏览器：项目截图、参考图对照、模型辅助路线说明与原始 3D 演示入口。"},
- {"title":"Game Boy — Retro Handheld 3D","en":"Retro Handheld · Interactive 3D","url":"local-model-test/gameboy-3d/index.html","readme":"local-model-test/gameboy-3d/README.md","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Inkling","交互实验"],"date":"2026-12-03","topic":"Game Boy 3D","topicSub":"复古掌机 WebGL 交互展示","offline":false,"summary":"可旋转实体机身，四色绿屏跑星空机器人小游戏，D-pad / A / B / 电源拨片可按压，5 种机身色板；three.js 经 CDN 加载。","model":{"org":"unsloth","short":"Inkling-2-Mini","full":"unsloth/Inkling-2-Mini-GGUF","quant":"UD-IQ3_XXS · 3.0625 bpw · 10.86 GiB","kv":"q8_0 (K & V) · flash-attn","ctx":"147,712 tok (原生 1M)","spec":"ngram-mod · 24 / 48 / 64","gpu":"RTX 4070 Ti SUPER 16G · ≈14.7 GiB","reasoning":"reasoning_effort: high","runtime":"49 min","orchestrator":"unsloth studio --api-only -H 127.0.0.1 -p 8888 (v0.1.926-beta)","host":"llama.cpp · 全层 -ngl -1 · 2 线程 · ≈1.5 GiB RAM","extra":"mmproj-F16 0.60 GiB · 单 slot · --no-context-shift","cmd":"llama-server -m Inkling-2-Mini-UD-IQ3_XXS.gguf --port 2096 --parallel 1 \\\n  --flash-attn on --no-context-shift -c 147712 --alias unsloth/Inkling-2-Mini-GGUF \\\n  -ngl -1 --fit off --metrics --threads 2 --jinja \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --spec-type ngram-mod --spec-ngram-mod-n-match 24 \\\n  --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64 \\\n  --chat-template-kwargs '{\"reasoning_effort\": \"high\"}' \\\n  --mmproj mmproj-F16.gguf --cache-ram 0 --ctx-checkpoints 0 --load-mode none"}},
- {"title":"Game Boy 3D · Qwen 本地生成","en":"Local Qwen · Offline three.js","url":"local-model-test/qwen-gameboy-3d/index.html","readme":"local-model-test/qwen-gameboy-3d/README.md","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Qwen"],"date":"2026-12-04","topic":"Game Boy 3D","topicSub":"复古掌机 WebGL 交互展示","offline":true,"summary":"深色 HUD 界面，支持机身色板、自动旋转与视角重置，绿屏跑骨牌雨动画；three.min.js 随目录打包，离线可用。","model":{"org":"unsloth","short":"Qwen3.8-27B","full":"unsloth/Qwen3.8-27B-GGUF (27.32B)","quant":"UD-IQ3_XXS · 3.20 bpw · 10.18 GiB","kv":"q4_0 (K & V) · 草稿 f16 · flash-attn","ctx":"131,072 tok (原生 256K)","spec":"draft-mtp · 接受率 79.3% (均 2.42 tok)","gpu":"RTX 4070 Ti SUPER 16G · ≈14.1 GiB","reasoning":"thinking: on","runtime":"54m48s","orchestrator":"unsloth studio --api-only -H 127.0.0.1 -p 8888","host":"llama.cpp (build 12858) · 66/66 层 -ngl -1 · 2 线程 · ≈2 GB RAM","extra":"mmproj-F16 0.84 GiB 留 CPU (--no-mmproj-offload)","cmd":"llama-server -m Qwen3.8-27B-UD-IQ3_XXS.gguf -c 131072 -ngl -1 \\\n  --flash-attn on --cache-type-k q4_0 --cache-type-v q4_0 \\\n  --spec-type draft-mtp --no-mmproj-offload --cache-ram 0 \\\n  --no-context-shift --parallel 1 --threads 2 --jinja"}},
+ {"title":"Game Boy — Retro Handheld 3D","en":"Retro Handheld · Interactive 3D","url":"local-model-test/gameboy-3d/index.html","readme":"local-model-test/gameboy-3d/README.md","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Inkling","交互实验"],"date":"2026-12-03","topic":"Game Boy 3D","topicSub":"复古掌机 WebGL 交互展示","offline":false,"summary":"可旋转实体机身，四色绿屏跑星空机器人小游戏，D-pad / A / B / 电源拨片可按压，5 种机身色板；three.js 经 CDN 加载。","model":{"org":"unsloth","short":"Inkling-2-Mini","full":"unsloth/Inkling-2-Mini-GGUF","quant":"UD-IQ3_XXS · 3.0625 bpw · 10.86 GiB","kv":"q8_0 (K & V) · flash-attn","ctx":"147,712 tok (原生 1M)","spec":"ngram-mod · 24 / 48 / 64","gpu":"RTX 4070 Ti SUPER 16G · ≈14.7 GiB","reasoning":"reasoning_effort: high","runtime":"49 min","runtimeDetail":"49 min · agentic 编码会话","orchestrator":"unsloth studio --api-only -H 127.0.0.1 -p 8888 (v0.1.926-beta)","host":"llama.cpp · 全层 -ngl -1 · 2 线程 · ≈1.5 GiB RAM","extra":"mmproj-F16 0.60 GiB · 单 slot · --no-context-shift","cmd":"llama-server -m Inkling-2-Mini-UD-IQ3_XXS.gguf --port 2096 --parallel 1 \\\n  --flash-attn on --no-context-shift -c 147712 --alias unsloth/Inkling-2-Mini-GGUF \\\n  -ngl -1 --fit off --metrics --threads 2 --jinja \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --spec-type ngram-mod --spec-ngram-mod-n-match 24 \\\n  --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64 \\\n  --chat-template-kwargs '{\"reasoning_effort\": \"high\"}' \\\n  --mmproj mmproj-F16.gguf --cache-ram 0 --ctx-checkpoints 0 --load-mode none"}},
+ {"title":"Game Boy 3D · Qwen 本地生成","en":"Local Qwen · Offline three.js","url":"local-model-test/qwen-gameboy-3d/index.html","readme":"local-model-test/qwen-gameboy-3d/README.md","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Qwen"],"date":"2026-12-04","topic":"Game Boy 3D","topicSub":"复古掌机 WebGL 交互展示","offline":true,"summary":"深色 HUD 界面，支持机身色板、自动旋转与视角重置，绿屏跑骨牌雨动画；three.min.js 随目录打包，离线可用。","model":{"org":"unsloth","short":"Qwen3.8-27B","full":"unsloth/Qwen3.8-27B-GGUF (27.32B)","quant":"UD-IQ3_XXS · 3.20 bpw · 10.18 GiB","kv":"q4_0 (K & V) · 草稿 f16 · flash-attn","ctx":"131,072 tok (原生 256K)","spec":"draft-mtp · 接受率 79.3% (均 2.42 tok)","gpu":"RTX 4070 Ti SUPER 16G · ≈14.1 GiB","reasoning":"thinking: on","runtime":"54m48s","runtimeDetail":"54m48s · agentic 会话 (03:04–03:59)","orchestrator":"unsloth studio --api-only -H 127.0.0.1 -p 8888","host":"llama.cpp (build 12858) · 66/66 层 -ngl -1 · 2 线程 · ≈2 GB RAM","extra":"mmproj-F16 0.84 GiB 留 CPU (--no-mmproj-offload)","cmd":"llama-server -m Qwen3.8-27B-UD-IQ3_XXS.gguf -c 131072 -ngl -1 \\\n  --flash-attn on --cache-type-k q4_0 --cache-type-v q4_0 \\\n  --spec-type draft-mtp --no-mmproj-offload --cache-ram 0 \\\n  --no-context-shift --parallel 1 --threads 2 --jinja"}},
  {"title":"NGC 7741 · 同任务模型对比","en":"Same task · two model results","category":"viz","type":"interactive","tags":["同任务对比","粒子天空","交互实验"],"date":"2026-11-16","summary":"同一棒旋星系粒子天空任务，由 qwen4-max 与 hy4-flash 各生成一页结果：Meridian Observatory 的 SB(s)b 棒旋视角与 Observatory Instrument 的 SAB(rs)cd 偏盘视角，42,000 粒子内快外慢差速自转，两页都可拖拽旋转、缩放，并用空格暂停。","links":[{"label":"qwen4-max","url":"web-visualization/ngc-7741-meridian/index.html"},{"label":"hy4-flash","url":"web-visualization/galaxy-observatory/index.html"}]},
  {"title":"雨夜の街角 — HOSHINO MART","en":"Cel-shaded Diorama · Rainy Night Corner","url":"web-visualization/rainy-night-mart/index.html","category":"viz","type":"interactive","tags":["雨夜","便利店","立体模型","交互实验"],"date":"2026-11-02","summary":"手搭的赛璐璐着色立体街景：雨夜的日本便利店街角，拖拽环绕、滚轮缩放，霓虹招牌、雨幕与湿路面反射构成夜色。"}
 ]
@@ -252,7 +254,7 @@ function matches(r){
   var parts=[r.title,r.en,r.summary,r.topic||"",r.topicSub||"",(r.tags||[]).join(" "),catByKey[r.category]?catByKey[r.category].name:""];
   if(r.model){
    var m=r.model;
-   parts.push(m.org,m.short,m.full,m.quant,m.kv,m.ctx,m.spec,m.gpu,m.reasoning,m.runtime,m.host,m.extra,m.cmd);
+   parts.push(m.org,m.short,m.full,m.quant,m.kv,m.ctx,m.spec,m.gpu,m.reasoning,m.runtime,m.runtimeDetail,m.host,m.extra,m.cmd);
   }
   var hay=parts.join(" ").toLowerCase();
   if(hay.indexOf(state.q.toLowerCase())===-1)return false;
@@ -287,6 +289,7 @@ function cardHTML(r){
 }
 
 var CHEVRON_SVG='<svg class="lm-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+var CLOCK_SVG='<svg class="lm-clock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/></svg>';
 
 function localModelColHTML(r){
  var m=r.model;
@@ -296,7 +299,8 @@ function localModelColHTML(r){
   ["上下文",m.ctx],
   ["推测解码",m.spec],
   ["GPU / 显存",m.gpu],
-  ["推理档位",m.reasoning]
+  ["推理档位",m.reasoning],
+  ["时间消耗",m.runtimeDetail||m.runtime,true]
  ].filter(function(row){return row[1];});
  var envRows=[
   ["完整模型",m.full],
@@ -313,13 +317,13 @@ function localModelColHTML(r){
     +'<div class="lm-model-meta">'+esc(m.org?m.org+' · ':'')+'<time datetime="'+r.date+'">'+r.date+'</time></div>'
    +'</div>'
    +'<div class="lm-runtime-box">'
-    +(m.runtime?'<div class="lm-runtime">耗时 '+esc(m.runtime)+'</div>':'')
+    +(m.runtime?'<div class="lm-runtime" title="Task runtime">'+CLOCK_SVG+'<span>耗时 '+esc(m.runtime)+'</span></div>':'')
     +'<div class="lm-mode">'+(r.offline?'离线可用':'需联网 CDN')+'</div>'
    +'</div>'
   +'</div>'
   +'<p class="lm-desc">'+esc(r.summary)+'</p>'
   +'<dl class="lm-specs">'
-   +specs.map(function(row){return '<div class="lm-spec-row"><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd></div>';}).join("")
+   +specs.map(function(row){return '<div class="lm-spec-row'+(row[2]?' is-accent':'')+'"><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd></div>';}).join("")
   +'</dl>'
   +(m.cmd||envRows.length
    ?('<details class="lm-more">'
