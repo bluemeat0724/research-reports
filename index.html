@@ -6,14 +6,16 @@
 <title>研究报告 · Research Reports</title>
 <meta name="description" content="深度技术调研报告合集：AI Agent、企业 AI、智能汽车、经济与产业、知识与 Ontology、交易、可视化与语音模型，含研究报告与交互演示。">
 <style>
-:root{--page-bg:#F5F2EB;--hero-bg:#F5F2EB;--card-bg:#FFFFFF;--text-primary:#242B27;--text-secondary:#70756F;--accent:#9B6547;--border:#DEDCD5;--tag-bg:#EAE7E0;--tag-text:#565A54;--shadow:0 4px 18px rgba(25,28,24,0.035);
+:root{--page-bg:#F5F2EB;--hero-bg:#F5F2EB;--card-bg:#FFFFFF;--subtle-bg:#FAF8F4;--text-primary:#242B27;--text-secondary:#686D67;--accent:#9B6547;--border:#DEDCD5;--tag-bg:#EAE7E0;--tag-text:#565A54;--shadow:0 4px 18px rgba(25,28,24,0.035);
 --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
---serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,Georgia,serif}
+--serif:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,Georgia,serif;
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
 *{box-sizing:border-box}
+::selection{background:rgba(155,101,71,.18);color:var(--text-primary)}
 html{background:var(--page-bg);scroll-behavior:smooth}
 body{margin:0;font-family:var(--sans);color:var(--text-primary);background:var(--page-bg);line-height:1.65;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1040px;margin:0 auto;padding:0 40px}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 
 header{background:var(--hero-bg);padding:80px 0 0}
 .label{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--text-secondary);font-weight:500}
@@ -68,6 +70,60 @@ section{margin-bottom:46px}
 .entry{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px;line-height:1.2;border:1px solid var(--border);border-radius:999px;padding:9px 14px;background:var(--card-bg)}
 .entry:hover{text-decoration:underline;text-underline-offset:4px;color:#7E4F36;border-color:#C9C5BB}
 
+/* 本地模型测试：按创作主题聚合的横向对比面板 */
+.lm-stack{display:flex;flex-direction:column;gap:22px}
+.lm-arena{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;transition:border-color .18s ease}
+.lm-arena:hover{border-color:#C9C5BB}
+.lm-head{padding:18px 26px;background:var(--subtle-bg);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline;gap:12px 18px;flex-wrap:wrap}
+.lm-topic-wrap{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.lm-topic-wrap .kind{font-size:12px;letter-spacing:.12em;color:var(--text-secondary)}
+.lm-head h3{font-family:var(--serif);font-size:21px;line-height:1.35;font-weight:600;margin:0;letter-spacing:.02em;color:var(--text-primary)}
+.lm-topic-sub{font-size:13px;color:var(--text-secondary)}
+.lm-count{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.lm-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lm-cols[data-cols="1"]{grid-template-columns:minmax(0,1fr)}
+.lm-col{min-width:0;padding:24px 26px;display:flex;flex-direction:column;background:var(--card-bg);transition:background-color .18s ease}
+.lm-col:hover{background:#FDFCFA}
+.lm-cols:not([data-cols="1"]) .lm-col:nth-child(even){border-left:1px solid var(--border)}
+.lm-cols:not([data-cols="1"]) .lm-col:nth-child(n+3){border-top:1px solid var(--border)}
+
+.lm-col-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.lm-model-name{font-family:var(--mono);font-size:19px;line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:0;font-variant-numeric:tabular-nums}
+.lm-model-name a{color:var(--text-primary);text-decoration:none;transition:color .18s ease}
+.lm-model-name a:hover{color:var(--accent)}
+.lm-model-meta{font-family:var(--mono);font-size:12px;color:var(--text-secondary);margin-top:3px;font-variant-numeric:tabular-nums}
+.lm-runtime-box{text-align:right;flex:none}
+.lm-runtime{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.35}
+.lm-mode{font-size:11.5px;color:var(--text-secondary);margin-top:2px}
+.lm-desc{font-size:13.5px;color:var(--text-secondary);margin:4px 0 16px;line-height:1.6}
+
+.lm-specs{margin:0 0 14px;border-top:1px solid var(--border)}
+.lm-spec-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-bottom:1px solid #EFECE5;font-size:12.5px}
+.lm-spec-row dt{color:var(--text-secondary);white-space:nowrap;font-size:12px;flex:none}
+.lm-spec-row dd{margin:0;text-align:right;font-family:var(--mono);font-size:12px;color:var(--text-primary);font-variant-numeric:tabular-nums;word-break:break-word}
+
+.lm-more{min-width:0;margin:0 0 16px}
+.lm-more summary{list-style:none;cursor:pointer;user-select:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;background:var(--subtle-bg);border:1px solid var(--border);font-size:12px;color:var(--text-secondary);transition:border-color .15s ease,color .15s ease}
+.lm-more summary::-webkit-details-marker{display:none}
+.lm-more summary:hover{border-color:#C9C5BB;color:var(--text-primary)}
+.lm-chevron{width:14px;height:14px;flex:none;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.lm-more[open] .lm-chevron{transform:rotate(180deg)}
+.lm-more-body{min-width:0;margin-top:10px;padding:12px 14px;background:var(--subtle-bg);border:1px solid var(--border);border-radius:8px}
+.lm-env-list{margin:0 0 10px;display:flex;flex-direction:column;gap:5px}
+.lm-env-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12px}
+.lm-env-row dt{color:var(--text-secondary);white-space:nowrap;flex:none}
+.lm-env-row dd{margin:0;text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--text-primary);word-break:break-word}
+.lm-cmd-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;padding-top:8px;border-top:1px dashed var(--border)}
+.lm-cmd-label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+.lm-copy{border:1px solid var(--border);background:var(--card-bg);color:var(--text-secondary);border-radius:5px;padding:2px 9px;font-size:11.5px;font-family:inherit;cursor:pointer;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
+.lm-copy:hover{border-color:#C2BDB2;color:var(--text-primary)}
+.lm-copy[data-copied="true"]{background:var(--text-primary);border-color:var(--text-primary);color:var(--page-bg)}
+.lm-cmd{margin:0;max-width:100%;padding:9px 11px;background:#F1EEE6;border:1px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:11px;line-height:1.55;color:#2F3632;overflow-x:auto;white-space:pre;scrollbar-width:thin;scrollbar-color:#C9C5BB transparent}
+.lm-note{margin:8px 0 0;font-size:11.5px;color:var(--text-secondary);line-height:1.5}
+
+.lm-col .foot{margin-top:auto;padding-top:14px}
+
 .empty{text-align:center;padding:72px 20px;color:var(--text-secondary)}
 .empty p{font-family:var(--serif);font-size:19px;margin:0 0 18px;color:var(--text-primary)}
 
@@ -78,6 +134,16 @@ footer .wrap>div{border-top:1px solid var(--border);padding:24px 0 40px;text-ali
  .bar{margin-top:24px;font-size:11px;letter-spacing:.16em}
  main{padding:28px 0 48px}.grid{grid-template-columns:1fr;gap:14px}
  .card{padding:22px}.card h2{font-size:18px}
+ .lm-head{padding:16px 18px}.lm-head h3{font-size:19px}
+ .lm-cols{grid-template-columns:minmax(0,1fr)}
+ .lm-cols:not([data-cols="1"]) .lm-col:nth-child(even){border-left:0}
+ .lm-cols:not([data-cols="1"]) .lm-col:nth-child(n+2){border-top:1px solid var(--border)}
+ .lm-col{padding:20px 18px}
+ .lm-model-name{font-size:17.5px}
+ .lm-spec-row{flex-direction:column;gap:2px}
+ .lm-spec-row dd{text-align:left}
+ .lm-env-row{flex-direction:column;gap:2px}
+ .lm-env-row dd{text-align:left}
  .tools{flex-direction:column;align-items:stretch}
  .search{min-width:0}
  .chips.cats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -95,7 +161,7 @@ footer .wrap>div{border-top:1px solid var(--border);padding:24px 0 40px;text-ali
 
 <div class="toolbar"><div class="wrap">
  <div class="tools">
-  <div class="search"><span class="icon" aria-hidden="true">⌕</span><input id="q" type="search" placeholder="搜索标题、摘要或标签…" aria-label="搜索报告"><kbd aria-hidden="true">/</kbd></div>
+  <div class="search"><span class="icon" aria-hidden="true">⌕</span><input id="q" type="search" placeholder="搜索标题、模型、参数或标签…" aria-label="搜索报告"><kbd aria-hidden="true">/</kbd></div>
   <div class="chips" id="type-chips" role="group" aria-label="按类型筛选"></div>
  </div>
  <div class="chips cats" id="cat-chips" role="group" aria-label="按分类筛选"></div>
@@ -140,8 +206,8 @@ footer .wrap>div{border-top:1px solid var(--border);padding:24px 0 40px;text-ali
  {"title":"iPhone Duo — Two screens. One object.","en":"Dual-screen foldable · Grade-5 titanium · Interactive 3D","url":"web-visualization/iphone-duo/index.html","category":"viz","type":"interactive","tags":["iPhone","折叠屏","3D","交互实验"],"date":"2026-10-29","summary":"双屏折叠 iPhone 概念的交互式 3D 演示：5 级钛合金 passport 机身，闭合是 iPhone，展开是 7.6 英寸横向画布。"},
  {"title":"Phone Motion Lab — A visual language for 3D transforms","en":"3D Transforms · Motion Language","url":"web-visualization/phone_motion_lab.html","category":"viz","type":"interactive","tags":["3D 动效","视觉语言","交互实验"],"date":"2026-10-15","summary":"3D 变换动效的视觉语言实验室：交互演示运动组合与顺序如何改变最终结果。"},
  {"title":"Three.js 公开作品浏览器 · Agent Visual Atlas","en":"Three.js · Agent Visual Atlas","url":"web-visualization/threejs_agent_gallery.html","category":"viz","type":"interactive","tags":["Three.js","作品集","3D"],"date":"2026-10-15","summary":"Three.js agent skill 公开效果图浏览器：项目截图、参考图对照、模型辅助路线说明与原始 3D 演示入口。"},
- {"title":"Game Boy — Retro Handheld 3D","en":"Retro Handheld · Interactive 3D","url":"local-model-test/gameboy-3d/index.html","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","交互实验"],"date":"2026-12-03","summary":"复古掌机 Game Boy 的交互式 3D 展示：可旋转的实体机身，屏上跑着四色绿屏的星空机器人小游戏，D-pad / A / B / 电源拨片可按压，5 种机身色板。整页由本地部署的 unsloth/Inkling-2-Mini 模型开发，页内附部署参数卡。"},
- {"title":"Game Boy 3D · Qwen 本地生成","en":"Local Qwen · Offline three.js","url":"local-model-test/qwen-gameboy-3d/index.html","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Qwen"],"date":"2026-12-04","summary":"同一复古掌机 3D 任务的另一份本地模型产出：深色 HUD 界面，支持机身色板、自动旋转与视角重置；three.min.js 随目录打包，无需 CDN，离线可用。整页由本地部署的 unsloth/Qwen3.8-27B 模型开发，页内「本地模型」按钮附部署参数卡。"},
+ {"title":"Game Boy — Retro Handheld 3D","en":"Retro Handheld · Interactive 3D","url":"local-model-test/gameboy-3d/index.html","readme":"local-model-test/gameboy-3d/README.md","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Inkling","交互实验"],"date":"2026-12-03","topic":"Game Boy 3D","topicSub":"复古掌机 WebGL 交互展示","offline":false,"summary":"可旋转实体机身，四色绿屏跑星空机器人小游戏，D-pad / A / B / 电源拨片可按压，5 种机身色板；three.js 经 CDN 加载。","model":{"org":"unsloth","short":"Inkling-2-Mini","full":"unsloth/Inkling-2-Mini-GGUF","quant":"UD-IQ3_XXS · 3.0625 bpw · 10.86 GiB","kv":"q8_0 (K & V) · flash-attn","ctx":"147,712 tok (原生 1M)","spec":"ngram-mod · 24 / 48 / 64","gpu":"RTX 4070 Ti SUPER 16G · ≈14.7 GiB","reasoning":"reasoning_effort: high","runtime":"49 min","orchestrator":"unsloth studio --api-only -H 127.0.0.1 -p 8888 (v0.1.926-beta)","host":"llama.cpp · 全层 -ngl -1 · 2 线程 · ≈1.5 GiB RAM","extra":"mmproj-F16 0.60 GiB · 单 slot · --no-context-shift","cmd":"llama-server -m Inkling-2-Mini-UD-IQ3_XXS.gguf --port 2096 --parallel 1 \\\n  --flash-attn on --no-context-shift -c 147712 --alias unsloth/Inkling-2-Mini-GGUF \\\n  -ngl -1 --fit off --metrics --threads 2 --jinja \\\n  --cache-type-k q8_0 --cache-type-v q8_0 \\\n  --spec-type ngram-mod --spec-ngram-mod-n-match 24 \\\n  --spec-ngram-mod-n-min 48 --spec-ngram-mod-n-max 64 \\\n  --chat-template-kwargs '{\"reasoning_effort\": \"high\"}' \\\n  --mmproj mmproj-F16.gguf --cache-ram 0 --ctx-checkpoints 0 --load-mode none"}},
+ {"title":"Game Boy 3D · Qwen 本地生成","en":"Local Qwen · Offline three.js","url":"local-model-test/qwen-gameboy-3d/index.html","readme":"local-model-test/qwen-gameboy-3d/README.md","category":"local-model-test","type":"interactive","tags":["Game Boy","3D","本地模型","Qwen"],"date":"2026-12-04","topic":"Game Boy 3D","topicSub":"复古掌机 WebGL 交互展示","offline":true,"summary":"深色 HUD 界面，支持机身色板、自动旋转与视角重置，绿屏跑骨牌雨动画；three.min.js 随目录打包，离线可用。","model":{"org":"unsloth","short":"Qwen3.8-27B","full":"unsloth/Qwen3.8-27B-GGUF (27.32B)","quant":"UD-IQ3_XXS · 3.20 bpw · 10.18 GiB","kv":"q4_0 (K & V) · 草稿 f16 · flash-attn","ctx":"131,072 tok (原生 256K)","spec":"draft-mtp · 接受率 79.3% (均 2.42 tok)","gpu":"RTX 4070 Ti SUPER 16G · ≈14.1 GiB","reasoning":"thinking: on","runtime":"54m48s","orchestrator":"unsloth studio --api-only -H 127.0.0.1 -p 8888","host":"llama.cpp (build 12858) · 66/66 层 -ngl -1 · 2 线程 · ≈2 GB RAM","extra":"mmproj-F16 0.84 GiB 留 CPU (--no-mmproj-offload)","cmd":"llama-server -m Qwen3.8-27B-UD-IQ3_XXS.gguf -c 131072 -ngl -1 \\\n  --flash-attn on --cache-type-k q4_0 --cache-type-v q4_0 \\\n  --spec-type draft-mtp --no-mmproj-offload --cache-ram 0 \\\n  --no-context-shift --parallel 1 --threads 2 --jinja"}},
  {"title":"NGC 7741 · 同任务模型对比","en":"Same task · two model results","category":"viz","type":"interactive","tags":["同任务对比","粒子天空","交互实验"],"date":"2026-11-16","summary":"同一棒旋星系粒子天空任务，由 qwen4-max 与 hy4-flash 各生成一页结果：Meridian Observatory 的 SB(s)b 棒旋视角与 Observatory Instrument 的 SAB(rs)cd 偏盘视角，42,000 粒子内快外慢差速自转，两页都可拖拽旋转、缩放，并用空格暂停。","links":[{"label":"qwen4-max","url":"web-visualization/ngc-7741-meridian/index.html"},{"label":"hy4-flash","url":"web-visualization/galaxy-observatory/index.html"}]},
  {"title":"雨夜の街角 — HOSHINO MART","en":"Cel-shaded Diorama · Rainy Night Corner","url":"web-visualization/rainy-night-mart/index.html","category":"viz","type":"interactive","tags":["雨夜","便利店","立体模型","交互实验"],"date":"2026-11-02","summary":"手搭的赛璐璐着色立体街景：雨夜的日本便利店街角，拖拽环绕、滚轮缩放，霓虹招牌、雨幕与湿路面反射构成夜色。"}
 ]
@@ -183,7 +249,12 @@ function matches(r){
  if(state.cat!=="all"&&r.category!==state.cat)return false;
  if(state.type!=="all"&&r.type!==state.type)return false;
  if(state.q){
-  var hay=[r.title,r.en,r.summary,(r.tags||[]).join(" "),catByKey[r.category]?catByKey[r.category].name:""].join(" ").toLowerCase();
+  var parts=[r.title,r.en,r.summary,r.topic||"",r.topicSub||"",(r.tags||[]).join(" "),catByKey[r.category]?catByKey[r.category].name:""];
+  if(r.model){
+   var m=r.model;
+   parts.push(m.org,m.short,m.full,m.quant,m.kv,m.ctx,m.spec,m.gpu,m.reasoning,m.runtime,m.host,m.extra,m.cmd);
+  }
+  var hay=parts.join(" ").toLowerCase();
   if(hay.indexOf(state.q.toLowerCase())===-1)return false;
  }
  return true;
@@ -215,6 +286,95 @@ function cardHTML(r){
  +'</article>';
 }
 
+var CHEVRON_SVG='<svg class="lm-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+
+function localModelColHTML(r){
+ var m=r.model;
+ var specs=[
+  ["权重量化",m.quant],
+  ["KV 缓存",m.kv],
+  ["上下文",m.ctx],
+  ["推测解码",m.spec],
+  ["GPU / 显存",m.gpu],
+  ["推理档位",m.reasoning]
+ ].filter(function(row){return row[1];});
+ var envRows=[
+  ["完整模型",m.full],
+  ["编排服务",m.orchestrator],
+  ["主机 / 内存",m.host],
+  ["附加说明",m.extra]
+ ].filter(function(row){return row[1];});
+ var fmt='#'+pad(numOf[r.title])+' · '+(r.offline?'OFFLINE':'CDN')+' HTML';
+ if(r.readme)fmt+=' · <a href="'+r.readme+'" target="_blank" rel="noopener noreferrer">README</a>';
+ return '<article class="lm-col">'
+  +'<div class="lm-col-head">'
+   +'<div>'
+    +'<h4 class="lm-model-name"><a href="'+r.url+'" target="_blank" rel="noopener noreferrer">'+esc(m.short||r.title)+'</a></h4>'
+    +'<div class="lm-model-meta">'+esc(m.org?m.org+' · ':'')+'<time datetime="'+r.date+'">'+r.date+'</time></div>'
+   +'</div>'
+   +'<div class="lm-runtime-box">'
+    +(m.runtime?'<div class="lm-runtime">耗时 '+esc(m.runtime)+'</div>':'')
+    +'<div class="lm-mode">'+(r.offline?'离线可用':'需联网 CDN')+'</div>'
+   +'</div>'
+  +'</div>'
+  +'<p class="lm-desc">'+esc(r.summary)+'</p>'
+  +'<dl class="lm-specs">'
+   +specs.map(function(row){return '<div class="lm-spec-row"><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd></div>';}).join("")
+  +'</dl>'
+  +(m.cmd||envRows.length
+   ?('<details class="lm-more">'
+     +'<summary><span>展开主机信息与 llama-server 启动命令</span>'+CHEVRON_SVG+'</summary>'
+     +'<div class="lm-more-body">'
+      +(envRows.length?'<dl class="lm-env-list">'+envRows.map(function(row){return '<div class="lm-env-row"><dt>'+esc(row[0])+'</dt><dd>'+esc(row[1])+'</dd></div>';}).join("")+'</dl>':'')
+      +(m.cmd
+       ?('<div class="lm-cmd-bar"><span class="lm-cmd-label">llama-server 启动命令</span><button class="lm-copy" type="button">复制命令</button></div>'
+         +'<pre class="lm-cmd"><code>'+esc(m.cmd)+'</code></pre>'
+         +'<p class="lm-note">按当次会话部署日志记录，文件路径已省略。</p>')
+       :'')
+     +'</div>'
+    +'</details>')
+   :'')
+  +'<div class="foot"><a class="read" href="'+r.url+'" target="_blank" rel="noopener noreferrer">打开演示 →</a><span class="fmt">'+fmt+'</span></div>'
+ +'</article>';
+}
+
+function localModelSectionHTML(items){
+ var structured=[],fallback=[];
+ items.forEach(function(r){(r.model?structured:fallback).push(r);});
+ var groups=[],byTopic={};
+ structured.forEach(function(r){
+  var k=r.topic||r.title;
+  if(!byTopic[k]){
+   byTopic[k]={topic:k,sub:r.topicSub||"",items:[]};
+   groups.push(byTopic[k]);
+  }
+  byTopic[k].items.push(r);
+ });
+ var out="";
+ if(groups.length){
+  out+='<div class="lm-stack">'+groups.map(function(g){
+   var cntText=g.items.length>1?(g.items.length+' 个模型横向对比'):'1 个模型测试';
+   return '<div class="lm-arena">'
+    +'<div class="lm-head">'
+     +'<div class="lm-topic-wrap">'
+      +'<span class="kind" style="--k:'+TYPES.interactive.color+'">创作主题</span>'
+      +'<h3>'+esc(g.topic)+'</h3>'
+      +(g.sub?'<span class="lm-topic-sub">'+esc(g.sub)+'</span>':'')
+     +'</div>'
+     +'<span class="lm-count">'+cntText+'</span>'
+    +'</div>'
+    +'<div class="lm-cols" data-cols="'+(g.items.length===1?'1':'2')+'">'
+     +g.items.map(localModelColHTML).join("")
+    +'</div>'
+   +'</div>';
+  }).join("")+'</div>';
+ }
+ if(fallback.length){
+  out+='<div class="grid"'+(groups.length?' style="margin-top:22px"':'')+'>'+fallback.map(cardHTML).join("")+'</div>';
+ }
+ return out;
+}
+
 function render(){
  var filtered=REPORTS.filter(matches);
  var catsToShow=(state.cat==="all")?CATS:[catByKey[state.cat]];
@@ -223,8 +383,9 @@ function render(){
   var items=filtered.filter(function(r){return r.category===c.key;})
    .sort(function(a,b){return b.date.localeCompare(a.date);});
   if(!items.length)return;
+  var body=(c.key==="local-model-test")?localModelSectionHTML(items):('<div class="grid">'+items.map(cardHTML).join("")+'</div>');
   html+='<section id="cat-'+c.key+'"><div class="sec-head"><h2>'+esc(c.name)+'</h2><span class="en">'+c.en+'</span><span class="n">'+items.length+' 篇</span></div>'
-   +'<div class="grid">'+items.map(cardHTML).join("")+'</div></section>';
+   +body+'</section>';
  });
  document.getElementById("sections").innerHTML=html;
  document.getElementById("empty").hidden=filtered.length>0;
@@ -261,6 +422,30 @@ function initStats(){
  document.getElementById("stat-line").textContent=REPORTS.length+" PAGES · "+nRep+" REPORTS · "+nInt+" INTERACTIVE · "+nGuide+" GUIDES · "+CATS.length+" TOPICS · UPDATED "+mon+" "+d.getFullYear();
 }
 
+function copyText(text,btn){
+ function done(){
+  btn.textContent="已复制";
+  btn.setAttribute("data-copied","true");
+  setTimeout(function(){btn.textContent="复制命令";btn.removeAttribute("data-copied");},1600);
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text,done);});
+ }else{fallbackCopy(text,done);}
+}
+function fallbackCopy(text,done){
+ var ta=document.createElement("textarea");
+ ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();
+ try{document.execCommand("copy");done();}catch(e){}
+ document.body.removeChild(ta);
+}
+
+document.getElementById("sections").addEventListener("click",function(e){
+ var btn=e.target.closest(".lm-copy");if(!btn)return;
+ var body=btn.closest(".lm-more-body");if(!body)return;
+ var code=body.querySelector(".lm-cmd code");if(!code)return;
+ copyText(code.textContent,btn);
+});
 document.getElementById("type-chips").addEventListener("click",function(e){
  var b=e.target.closest(".chip");if(!b)return;
  state.type=b.getAttribute("data-type");render();
